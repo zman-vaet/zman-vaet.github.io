@@ -383,6 +383,12 @@
     let a = -1;
     D.articles.forEach((x, k) => { if (pos >= x.start && pos <= x.end) a = k; });
     document.querySelectorAll('.dtoc li.art').forEach((li, k) => li.classList.toggle('cur', k === a));
+    const tl = $('[data-act="text"]');            // "text" opens the article on screen, or the next one
+    if (tl) {
+      let k = a >= 0 ? a : D.articles.findIndex(x => x.start > pos);
+      if (k < 0) k = D.articles.length - 1;
+      if (D.articles[k] && D.articles[k].text) tl.href = D.articles[k].text;
+    }
   }
   function hash() {
     const h = pos === 0 ? '' : pos === LAST ? '#p=back' : '#p=' + pos;

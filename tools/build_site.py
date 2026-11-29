@@ -36,7 +36,18 @@ ICON = {
     'close': '<path d="M6 6l12 12M18 6L6 18"/>',
     'ext': '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     'minus': '<path d="M6 12h12"/>', 'plus': '<path d="M6 12h12M12 6v12"/>',
+    'text': '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
+    'type': '<path d="M3.5 18.5L8.5 6l5 12.5M5.3 14h6.4"/><path d="M14.5 18.5l3-7.5 3 7.5M15.6 16h3.8"/>',
 }
+
+
+_VER = {}
+def V(path):
+    """Short content hash for cache-busting assets/<path>."""
+    if path not in _VER:
+        import hashlib
+        _VER[path] = hashlib.md5(open(os.path.join(ROOT, 'assets', path), 'rb').read()).hexdigest()[:8]
+    return _VER[path]
 
 
 def icon(name, cls='i'):
@@ -44,10 +55,12 @@ def icon(name, cls='i'):
             f'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ICON[name]}</svg>')
 
 
-def head(title, desc, rel, og_img=None, og_url=None, extra_css=(), body_cls=''):
+def head(title, desc, rel, og_img=None, og_url=None, extra_css=(), body_cls='', og_type='website',
+         fonts=('FrankRuhlLibre-Regular', 'FrankRuhlLibre-Bold'), head_extra=''):
     og_img = og_img or (f'{URL}/issues/{LATEST["id"]}/og.jpg' if LATEST else '')
     og_url = og_url or URL + '/'
-    css = ''.join(f'<link rel="stylesheet" href="{rel}assets/css/{c}">' for c in ('site.css',) + tuple(extra_css))
+    css = ''.join(f'<link rel="stylesheet" href="{rel}assets/css/{c}?v={V("css/" + c)}">' for c in ('site.css',) + tuple(extra_css))
+    pre = '\n'.join(f'<link rel="preload" href="{rel}assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in fonts)
     return f'''<!doctype html>
 <html lang="he" dir="rtl">
 <head>
@@ -56,7 +69,7 @@ def head(title, desc, rel, og_img=None, og_url=None, extra_css=(), body_cls=''):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#2a2631">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="{e(S["name"])} – ישיבת הגולן">
 <meta property="og:title" content="{e(title)}">
@@ -68,9 +81,8 @@ def head(title, desc, rel, og_img=None, og_url=None, extra_css=(), body_cls=''):
 <link rel="canonical" href="{e(og_url)}">
 <link rel="icon" href="{rel}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{rel}assets/img/apple-touch-icon.png">
-<link rel="preload" href="{rel}assets/fonts/FrankRuhlLibre-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{rel}assets/fonts/FrankRuhlLibre-Bold.woff2" as="font" type="font/woff2" crossorigin>
-{css}
+{pre}
+{css}{head_extra}
 </head>
 <body class="{body_cls}">
 '''
@@ -100,7 +112,7 @@ def footer(rel):
     </div>
   </div>
 </footer>
-<script src="{rel}assets/js/site.js" defer></script>
+<script src="{rel}assets/js/site.js?v={V("js/site.js")}" defer></script>
 </body>
 </html>
 '''
@@ -156,13 +168,16 @@ def build_home():
 </section>
 ''')
         rows = []
+        texts = text_links(L)
         for n, a in enumerate(L['articles']):
-            rows.append(f'''    <li><a href="{reader}#p={a["start"]}">
+            tx = (f'\n      <a class="tx" href="{reader}{texts[n]}" aria-label="{e(a["title"])} – לקריאה בטקסט">{icon("text", "i sm")}<span>לקריאה בטקסט</span></a>'
+                  if texts[n] else '')
+            rows.append(f'''    <li{' class="has-tx"' if tx else ''}><a class="row" href="{reader}#p={a["start"]}">
       <span class="n">{HEB_NUM[n]}</span>
       <span class="t"><strong>{e(a["title"])}</strong><em>{e(a["sub"])}</em></span>
       <span class="a">{e(a["author"])}</span>
       <span class="p"><span class="sr">עמוד </span>{a["start"]}</span>
-    </a></li>''')
+    </a>{tx}</li>''')
         cred = ' <span class="sep">·</span> '.join(f'{e(k)}: {e(v)}' for k, v in L.get('credits', []))
         parts.append(f'''<section id="issue" class="issue">
   <div class="sec-head"><h2>בגיליון {e(L["holiday"])} {e(L["year"])}</h2><span class="rule" aria-hidden="true"></span></div>
@@ -214,11 +229,16 @@ def build_reader(i):
     data = {k: i[k] for k in ('id', 'title', 'subtitle', 'holiday', 'year', 'pages', 'ratio', 'pdf', 'pdf_download',
                               'articles', 'front_pages')}
     data['url'] = url; data['home'] = rel; data['site'] = S['name']
+    texts = text_links(i)
+    data['articles'] = [{**a, 'text': t} for a, t in zip(i['articles'], texts)]
+    first_text = next((t for t in texts if t), '')
     toc = [f'<li><button type="button" data-go="0"><span class="t">כריכה</span></button></li>']
     toc += [f'<li><button type="button" data-go="{p}"><span class="t">{e(t)}</span><span class="p">{p}</span></button></li>'
             for p, t in i.get('front_pages', [])]
     toc += [f'<li class="art"><button type="button" data-go="{a["start"]}"><span class="t"><strong>{e(a["title"])}</strong>'
-            f'<em>{e(a["author"])}</em></span><span class="p">{a["start"]}</span></button></li>' for a in i['articles']]
+            f'<em>{e(a["author"])}</em></span><span class="p">{a["start"]}</span></button>'
+            + (f'<a class="tx" href="{t}" aria-label="{e(a["title"])} – לקריאה בטקסט">{icon("text", "i sm")}<span>טקסט</span></a>' if t else '')
+            + '</li>' for a, t in zip(i['articles'], texts)]
     toc += [f'<li><button type="button" data-go="{i["pages"] + 1}"><span class="t">כריכה אחורית</span></button></li>']
     nos = ''.join(f'<li>{e(a["title"])} – {e(a["author"])} (עמ׳ {a["start"]})</li>' for a in i['articles'])
     return head(title, desc, rel, og_img=f'{url}og.jpg', og_url=url, extra_css=('reader.css',), body_cls='reader-page') + f'''<div class="reader" id="reader">
@@ -228,6 +248,7 @@ def build_reader(i):
     <div class="rb-tools">
       <button type="button" data-act="toc" aria-label="תוכן העניינים" title="תוכן העניינים">{icon("toc")}<span>תוכן</span></button>
       <button type="button" data-act="grid" aria-label="כל העמודים" title="כל העמודים">{icon("grid")}</button>
+      {f'<a data-act="text" href="{first_text}" aria-label="קריאה בטקסט" title="קריאה בטקסט">{icon("text")}<span>טקסט</span></a>' if first_text else ''}
       <button type="button" data-act="mode" aria-label="מעבר לקריאה בגלילה" title="מעבר לקריאה בגלילה">{icon("scroll", "i m-scroll")}{icon("book", "i m-flip")}<span class="m-scroll">גלילה</span><span class="m-flip">דפדוף</span></button>
       <a data-act="pdf" href="{i["pdf"]}" download="{e(i["pdf_download"])}" aria-label="הורדת PDF" title="הורדת PDF">{icon("download")}<span>PDF</span></a>
       <button type="button" data-act="share" aria-label="שיתוף" title="שיתוף">{icon("share")}</button>
@@ -272,8 +293,8 @@ def build_reader(i):
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 <script type="application/json" id="issue-data">{json.dumps(data, ensure_ascii=False)}</script>
-<script src="{rel}assets/js/site.js" defer></script>
-<script src="{rel}assets/js/reader.js" defer></script>
+<script src="{rel}assets/js/site.js?v={V("js/site.js")}" defer></script>
+<script src="{rel}assets/js/reader.js?v={V("js/reader.js")}" defer></script>
 </body>
 </html>
 '''
@@ -313,18 +334,182 @@ def build_archive(i):
 ''' + footer(rel)
 
 
+# ------------------------------------------------------------------------------------------------- text reading pages
+def load_texts(i):
+    """data/text/<id>.json: the live text of the issue's articles, in the same order. Only articles marked "checked"
+    (compared word for word with the printed booklet) get a text page."""
+    p = os.path.join(ROOT, 'data', 'text', f'{i["id"]}.json')
+    if not os.path.exists(p): return []
+    T = json.load(open(p, encoding='utf-8'))['articles']
+    assert len(T) == len(i['articles']), ('text and issue disagree on the number of articles', i['id'])
+    for t, a in zip(T, i['articles']):
+        assert t['title'].strip() == a['title'].strip(), ('article order differs', t['title'], a['title'])
+    return T
+
+
+def text_links(i):
+    """for each article of an issue: its text page, relative to the issue's folder ('' when it has none)"""
+    return [f'read/{t["slug"]}/' if t.get('checked') else '' for t in load_texts(i)] or [''] * len(i['articles'])
+
+
+THEME_JS ='''<script>(function(){try{var s=JSON.parse(localStorage.getItem('zv-text')||'{}'),d=document.documentElement;
+if(s.theme)d.dataset.theme=s.theme;if(s.font)d.dataset.font=s.font;if(s.size!=null)d.style.setProperty('--fz',[.84,.92,1,1.09,1.18,1.3][s.size]||1);}catch(e){}})();</script>'''
+
+
+def article_body(t):
+    """the article's blocks as HTML, its notes, and its word count"""
+    notes, out, words = [], [], 0
+    items = t['items']
+    chap = any(k == 'h3' for k, _ in items)
+
+    def runs_html(runs):
+        nonlocal words
+        h = ''
+        for r in runs:
+            if r[0] == 'FN':
+                notes.append(r[1]); n = len(notes)
+                h = h.rstrip() + f'<sup class="fnref"><a id="r{n}" href="#n{n}" data-fn="{n}" aria-label="הערה {n}">{n}</a></sup>'
+            else:
+                words += len(r[0].split())
+                h += f'<strong>{e(r[0])}</strong>' if r[1] else e(r[0])
+        return h.strip()
+
+    plain = lambda runs: ''.join(r[0] for r in runs if r[0] != 'FN')
+    pull_at = None
+    if t.get('pull'):
+        pt = t['pull'].replace('|', ' ')
+        hits = [j for j, (k, r) in enumerate(items) if pt in plain(r)]
+        assert hits, ('pull quote not found verbatim', t['slug'])
+        h = hits[0]
+        ok = lambda j: items[j][0] == 'p' and j + 1 < len(items) and items[j + 1][0] == 'p'
+        pull_at = next((j for j in range(h, min(h + 5, len(items))) if ok(j)), h)
+    if t.get('opening'):              # an opening source quote, as in the booklet: after the teaser
+        o = t['opening']['text']
+        head_, rest = (o.split(':', 1)[0] + ':', o.split(':', 1)[1]) if o.startswith('תנו רבנן:') else ('', o)
+        words += len(o.split())
+        out.append(f'<figure class="opening"><blockquote><p>{f"<strong>{e(head_)}</strong> " if head_ else ""}{e(rest.strip())}</p></blockquote>'
+                   f'<figcaption>{e(t["opening"]["cite"])}</figcaption></figure>')
+    for j, (k, runs) in enumerate(items):
+        x = runs_html(runs)
+        # an article with two levels (Shmerlovsky): "sub" = its chapters, "h3" = sections within a chapter
+        if k == 'sub': out.append(f'<h2 class="chap">{x}</h2>' if chap else f'<h2 class="sub">{x}</h2>')
+        elif k == 'h3': out.append(f'<h3 class="sub">{x}</h3>')
+        elif k == 'block': out.append(f'<blockquote><p>{x}</p></blockquote>')
+        else: out.append(f'<p>{x}</p>')
+        if j == pull_at:
+            lines = ''.join(f'<span>{e(s)}</span> ' for s in t['pull'].split('|')).strip()
+            out.append(f'<aside class="pull" aria-hidden="true"><p>{lines}</p></aside>')
+    return '\n'.join(out), notes, words
+
+
+def build_text(i, k, T):
+    t, a = T[k], i['articles'][k]
+    rel = '../../../../'
+    issue = f'{rel}issues/{i["id"]}/'
+    url = f'{URL}/issues/{i["id"]}/read/{t["slug"]}/'
+    body, notes, words = article_body(t)
+    mins = max(1, round(words / 190))
+    title = f'{t["title"]} – {a["author"]} | {i["title"]} {i["holiday"]} {i["year"]}'
+    others = []
+    for m, (tt, aa) in enumerate(zip(T, i['articles'])):
+        if m == k: continue
+        href = f'../{tt["slug"]}/' if tt.get('checked') else f'{issue}#p={aa["start"]}'
+        others.append(f'<li><a href="{href}"><strong>{e(aa["title"])}</strong><em>{e(aa["author"])}</em></a></li>')
+    nxt = next((m for m in range(k + 1, len(T)) if T[m].get('checked')), None)
+    nxt_html = (f'<a class="next" href="../{T[nxt]["slug"]}/"><span class="lbl">המאמר הבא</span>'
+                f'<strong>{e(i["articles"][nxt]["title"])}</strong><em>{e(i["articles"][nxt]["author"])}</em></a>') if nxt is not None else ''
+    notes_html = ''
+    if notes:
+        notes_html = '<section class="notes" aria-labelledby="notesH"><h2 id="notesH">הערות</h2><ol>' + ''.join(
+            f'<li id="n{n}"><span class="nt">{e(x)}</span> <a class="nb" href="#r{n}" aria-label="חזרה למקום ההערה">↩</a></li>'
+            for n, x in enumerate(notes, 1)) + '</ol></section>'
+    ld = {'@context': 'https://schema.org', '@type': 'Article', 'headline': t['title'], 'alternativeHeadline': t['sub'],
+          'author': {'@type': 'Person', 'name': a['author']}, 'inLanguage': 'he', 'description': t['abstract'],
+          'isPartOf': {'@type': 'PublicationIssue', 'name': f'{i["title"]} – {i["subtitle"]} {i["year"]}', 'url': f'{URL}/issues/{i["id"]}/'},
+          'publisher': {'@type': 'Organization', 'name': 'ישיבת הגולן'}, 'wordCount': words, 'url': url}
+    extra = THEME_JS + f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    pages = f'עמ׳ {a["start"]}–{a["end"]} בחוברת'
+    return head(title, t['abstract'], rel, og_img=f'{URL}/issues/{i["id"]}/og.jpg', og_url=url, extra_css=('text.css',),
+                body_cls='text-page', og_type='article', fonts=('Assistant-Regular', 'FrankRuhlLibre-Bold'), head_extra=extra) + f'''<a class="skip" href="#main">דילוג לטקסט</a>
+<header class="tbar" id="tbar">
+  <a class="tb-back" href="{issue}" aria-label="לחוברת {e(i["holiday"])} {e(i["year"])}">{icon("back")}<span class="tb-brand">{e(S["name"])}</span><span class="tb-issue">{e(i["holiday"])} {e(i["year"])}</span></a>
+  <div class="tb-switch" role="group" aria-label="אופן הקריאה">
+    <a href="{issue}#p={a["start"]}">{icon("book", "i sm")}<span>דפדוף</span></a>
+    <span class="on" aria-current="page">{icon("text", "i sm")}<span>טקסט</span></span>
+  </div>
+  <div class="tb-tools">
+    <button type="button" id="typeBtn" aria-label="גודל האותיות והתצוגה" aria-expanded="false" aria-controls="tpanel">{icon("type")}</button>
+    <button type="button" data-share data-title="{e(t["title"])} – {e(a["author"])}" data-url="{url}" aria-label="שיתוף המאמר">{icon("share")}</button>
+  </div>
+  <div class="tb-progress" aria-hidden="true"><i id="prog"></i></div>
+</header>
+<div class="tpanel" id="tpanel" role="dialog" aria-label="תצוגת הטקסט" hidden>
+  <div class="tp-row"><span class="tp-l">גודל</span>
+    <div class="tp-size"><button type="button" data-size="-1" aria-label="אותיות קטנות יותר"><span class="a-s">א</span></button><span class="tp-dots" id="sizeDots"></span><button type="button" data-size="1" aria-label="אותיות גדולות יותר"><span class="a-l">א</span></button></div></div>
+  <div class="tp-row"><span class="tp-l">רקע</span>
+    <div class="tp-seg"><button type="button" data-theme="light" class="sw-light">בהיר</button><button type="button" data-theme="paper" class="sw-paper">נייר</button><button type="button" data-theme="night" class="sw-night">לילה</button></div></div>
+  <div class="tp-row"><span class="tp-l">גופן</span>
+    <div class="tp-seg"><button type="button" data-font="sans" class="f-sans">אסיסטנט</button><button type="button" data-font="serif" class="f-serif">פרנק רוהל</button></div></div>
+</div>
+<main id="main" class="article-wrap">
+<article class="article" id="article">
+  <header class="a-head">
+    <p class="a-kicker"><a href="{issue}">{e(i["title"])} <span class="sep">·</span> {e(i["holiday"])} {e(i["year"])}</a></p>
+    <h1 class="a-title">{e(t["title"])}</h1>
+    <p class="a-dek">{e(t["sub"])}</p>
+    <div class="a-orn" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="a-author">{e(a["author"])}</p>
+    <p class="a-meta"><span>כ־{mins} דקות קריאה</span><span class="sep">·</span><a href="{issue}#p={a["start"]}">{pages}</a></p>
+  </header>
+  <p class="lede">{e(t["abstract"])}</p>
+  <div class="a-body">
+{body}
+  </div>
+  <div class="a-end" aria-hidden="true"><i></i><b></b><i></i></div>
+  {notes_html}
+</article>
+<footer class="after">
+  <div class="after-actions">
+    <a class="btn" href="{issue}#p={a["start"]}">{icon("book")}<span>המאמר בחוברת</span></a>
+    <button type="button" class="btn" data-share data-title="{e(t["title"])} – {e(a["author"])}" data-url="{url}">{icon("share")}<span>שיתוף המאמר</span></button>
+  </div>
+  {nxt_html}
+  <section class="more" aria-labelledby="moreH"><h2 id="moreH">עוד בגיליון</h2><ol>{''.join(others)}</ol></section>
+  <aside class="join" aria-labelledby="joinH">
+    <p class="join-k">{e(i["title"])}</p>
+    <h2 id="joinH">רוצים לקבל את הגיליון הבא?</h2>
+    <p>במייל, בוואטסאפ או מודפס עד הבית. בלי עלות.</p>
+    <span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>
+  </aside>
+</footer>
+</main>
+<div class="fnpop" id="fnpop" role="dialog" aria-modal="false" hidden><div class="fp-head"><span id="fpTitle"></span><button type="button" id="fpClose" aria-label="סגירת ההערה">{icon("close", "i sm")}</button></div><div class="fp-body" id="fpBody"></div></div>
+<script src="{rel}assets/js/site.js?v={V("js/site.js")}" defer></script>
+<script src="{rel}assets/js/text.js?v={V("js/text.js")}" defer></script>
+</body>
+</html>
+'''
+
+
 def write(rel_path, text):
     p = os.path.join(ROOT, rel_path); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8', newline='\n').write(text); print('  wrote', rel_path.replace('\\', '/'))
 
 
 write('index.html', build_home())
+text_urls = []
 for i in ISS:
-    if i['kind'] == 'reader': write(os.path.join('issues', i['id'], 'index.html'), build_reader(i))
+    if i['kind'] == 'reader':
+        write(os.path.join('issues', i['id'], 'index.html'), build_reader(i))
+        T = load_texts(i)
+        for k, t in enumerate(T):
+            if not t.get('checked'): continue
+            write(os.path.join('issues', i['id'], 'read', t['slug'], 'index.html'), build_text(i, k, T))
+            text_urls.append(f'{URL}/issues/{i["id"]}/read/{t["slug"]}/')
     else: write(os.path.join('archive', i['id'], 'index.html'), build_archive(i))
 write('404.html', head(f'הדף לא נמצא – {S["name"]}', S['tagline'], '/' if False else '', body_cls='notfound').replace('href="assets/', f'href="{URL}/assets/') +
       f'<main class="nf"><p class="brand-mark">{e(S["name"])}</p><h1>הדף לא נמצא</h1><p><a class="btn primary" href="{URL}/">לדף הבית</a></p></main></body></html>\n')
-urls = [URL + '/'] + [f'{URL}/issues/{i["id"]}/' if i['kind'] == 'reader' else f'{URL}/archive/{i["id"]}/' for i in ISS]
+urls = [URL + '/'] + [f'{URL}/issues/{i["id"]}/' if i['kind'] == 'reader' else f'{URL}/archive/{i["id"]}/' for i in ISS] + text_urls
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')

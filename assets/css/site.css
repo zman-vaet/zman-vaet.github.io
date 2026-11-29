@@ -117,6 +117,11 @@ a { color: inherit; }
 .toc .a { font-size: 17.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .toc .p { font-size: 20px; color: var(--gold); text-align: left; font-variant-numeric: tabular-nums; }
 .toc a:hover .t strong { color: var(--gold); }
+.toc li.has-tx { position: relative; }
+.toc li.has-tx .row { padding-bottom: 60px; }
+.toc a.tx { position: absolute; bottom: 20px; inset-inline-start: 76px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-family: var(--sans); font-size: 14px; line-height: 1.4; }
+.toc a.tx:hover { background: var(--card); border-color: var(--gold-2); color: var(--gold); }
 .credits { text-align: center; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-top: 22px; line-height: 1.9; }
 
 /* the shelf of booklets */
@@ -239,6 +244,8 @@ a { color: inherit; }
   .toc .a { grid-area: a; white-space: normal; font-size: 16px; color: var(--gold); }
   .toc .t strong { font-size: 20px; }
   .toc .t em { font-size: 15.5px; }
+  .toc li.has-tx .row { padding-bottom: 54px; }
+  .toc a.tx { inset-inline-start: 56px; bottom: 16px; padding: 4px 12px; }
   .shelf { grid-template-columns: repeat(2, 1fr); gap: 32px 20px; }
   .tc-title { font-size: 21px; }
   .arch-grid { grid-template-columns: 1fr; gap: 28px; }
