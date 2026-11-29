@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zman-vaet.github.io/sitemap.xml

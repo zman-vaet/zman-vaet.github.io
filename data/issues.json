@@ -1,0 +1,502 @@
+{
+ "issues": [
+  {
+   "id": "hanukkah-5787",
+   "kind": "reader",
+   "series": "זמן ועט",
+   "title": "זמן ועט",
+   "subtitle": "קובץ מאמרים לימי חנוכה",
+   "holiday": "חנוכה",
+   "year": "תשפ״ז",
+   "year_plain": "תשפז",
+   "hebdate": "כסלו תשפ״ז",
+   "order": 57870,
+   "publisher": "״קול ברמה״ – המכון להוצאה לאור, ישיבת הגולן",
+   "credits": [
+    [
+     "עיבוד",
+     "אורי הורוביץ"
+    ],
+    [
+     "עריכה",
+     "הרב נתנאל אריה"
+    ],
+    [
+     "כריכה, עימוד ועיצוב פנים",
+     "ישי יהושע כהן צמח"
+    ]
+   ],
+   "pages": 48,
+   "ratio": 0.7047,
+   "pdf": "zman-vaet-hanukkah-5787.pdf",
+   "pdf_download": "זמן ועט - חנוכה תשפז.pdf",
+   "front_pages": [
+    [
+     1,
+     "שער"
+    ],
+    [
+     2,
+     "קרדיטים"
+    ],
+    [
+     3,
+     "תוכן העניינים"
+    ]
+   ],
+   "intro": "חמישה מאמרים עיוניים והגותיים לימי החנוכה: על קידוש השם בגלוי, על יופי ואמת פנימית, על גדרי מצוות הנר ומדרגות ההידור, על גבורתם של החלשים, ועל חוכמה עתיקה מול אתגרי הביטחון של ימינו.",
+   "articles": [
+    {
+     "title": "קדושה אני מבקש",
+     "sub": "על שלווה, ניסיונות והאומץ לקדש שם שמיים בגלוי",
+     "author": "רה״י הרב יואל מנוביץ׳",
+     "start": 4,
+     "end": 13
+    },
+    {
+     "title": "היופי השבוי",
+     "sub": "מבט תורני על אסתטיקה ואמת פנימית",
+     "author": "הרב אהרן איזנטל",
+     "start": 14,
+     "end": 20
+    },
+    {
+     "title": "מצוות נר חנוכה",
+     "sub": "גדר המצווה ומדרגות ההידור שבה",
+     "author": "הרב מנשה שמרלובסקי",
+     "start": 21,
+     "end": 35
+    },
+    {
+     "title": "חנוכה: ניצחונם של החלשים?",
+     "sub": "על חולשה, תקווה וגבורה פנימית בחנוכה",
+     "author": "הרב יוסף סוראני",
+     "start": 36,
+     "end": 41
+    },
+    {
+     "title": "אלכסנדר מוקדון וזקני הנגב",
+     "sub": "תרומתן של תובנות עתיקות לאתגרי הביטחון בימינו",
+     "author": "הרב נתנאל אריה",
+     "start": 42,
+     "end": 48
+    }
+   ]
+  },
+  {
+   "id": "kol-barama-27",
+   "kind": "archive",
+   "series": "קול ברמה",
+   "number": "כז",
+   "title": "לפני המלך",
+   "holiday": "פורים",
+   "year": "תשע״ד",
+   "order": 57740,
+   "asif": "https://asif.co.il/category/%d7%9b%d7%aa%d7%91%d7%99-%d7%a2%d7%aa/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%99%d7%a9%d7%99%d7%91%d7%aa-%d7%94%d7%92%d7%95%d7%9c%d7%9f/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%9b%d7%96-%d7%9c%d7%a4%d7%a0%d7%99-%d7%94%d7%9e%d7%9c%d7%9a-%d7%a4%d7%95%d7%a8%d7%99%d7%9d/",
+   "articles": [
+    {
+     "title": "עומד אחר כותלנו – פורים כיסוד התבוננות בהנהגת הבורא",
+     "author": "הרב אמנון שוגרמן",
+     "url": "https://asif.co.il/wpfb-file/kol-por-1-pdf/"
+    },
+    {
+     "title": "מעז יצא מתוק – כשם שמשנכנס אב ממעטין בשמחה, כך משנכנס אדר מרבים בשמחה?!",
+     "author": "הרב אשר סמית",
+     "url": "https://asif.co.il/wpfb-file/kol-po-2-pdf/"
+    },
+    {
+     "title": "מלחמה לה' בעמלק – על מוסר מלחמה במצוות מחיית עמלק",
+     "author": "הרב יהושע שלמה ון-דייק",
+     "url": "https://asif.co.il/wpfb-file/kol-por-32-pdf/"
+    },
+    {
+     "title": "לגלות את ההסתר",
+     "author": "הרב שי וינטר",
+     "url": "https://asif.co.il/wpfb-file/kol-por-42-pdf/"
+    },
+    {
+     "title": "המגילה ו\"היום שאחרי\"",
+     "author": "הרב ארז לוי",
+     "url": "https://asif.co.il/wpfb-file/kol-por-5-pdf/"
+    },
+    {
+     "title": "השמחה המהפכת",
+     "author": "מתן לוי",
+     "url": "https://asif.co.il/wpfb-file/kol-por-6-pdf/"
+    },
+    {
+     "title": "פשוט להיות פשוט",
+     "author": "איתמר מור",
+     "url": "https://asif.co.il/wpfb-file/kol-por-7-pdf/"
+    },
+    {
+     "title": "מחופשים כל השנה",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-por-8-pdf/"
+    },
+    {
+     "title": "הדור קבלוה – טבעיות, תרדמה וישועה",
+     "author": "הרב עודד שוגרמן",
+     "url": "https://asif.co.il/wpfb-file/kol-por-9-pdf/"
+    },
+    {
+     "title": "החיבור שבין חמש המגילות",
+     "author": "הרב יגאל אריאל",
+     "url": "https://asif.co.il/wpfb-file/kol-por-11-pdf/"
+    },
+    {
+     "title": "בניה של רחל – בין יוסף לאסתר ומרדכי",
+     "author": "הרב מוטי פרנקו",
+     "url": "https://asif.co.il/wpfb-file/kol-por-112-pdf/"
+    },
+    {
+     "title": "החדש יתקדש",
+     "author": "הרב איתמר אלדר",
+     "url": "https://asif.co.il/wpfb-file/kol-por-12-pdf/"
+    },
+    {
+     "title": "מלאכים ובני אדם",
+     "author": "שי שצ'ופק",
+     "url": "https://asif.co.il/wpfb-file/kol-por-13-pdf/"
+    },
+    {
+     "title": "ימי משתה בשמחה",
+     "author": "הרב יואל מנוביץ",
+     "url": "https://asif.co.il/wpfb-file/kol-por-14-pdf/"
+    },
+    {
+     "title": "שמחת פורים בשלמות",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-por-15-pdf/"
+    },
+    {
+     "title": "בדין חובת משלוח מנות בפורים",
+     "author": "הרב ישי סמואל",
+     "url": "https://asif.co.il/wpfb-file/kol-por-16-pdf/"
+    },
+    {
+     "title": "אף הן היו באותו הנס – חיובן של נשים בקריאת מגילה ובשאר מועדים",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-por-17-pdf/"
+    },
+    {
+     "title": "בירור הלכתי במצוות מחיית עמלק",
+     "author": "הרב שלמה שטרסברג",
+     "url": "https://asif.co.il/wpfb-file/kol-por-18-pdf/"
+    }
+   ]
+  },
+  {
+   "id": "kol-barama-26",
+   "kind": "archive",
+   "series": "קול ברמה",
+   "number": "כו",
+   "title": "בגדיך לבנים",
+   "subtitle": "קובץ מאמרים לימי התשובה",
+   "holiday": "ימי התשובה",
+   "year": "תשע״ד",
+   "order": 57730,
+   "asif": "https://asif.co.il/category/%d7%9b%d7%aa%d7%91%d7%99-%d7%a2%d7%aa/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%99%d7%a9%d7%99%d7%91%d7%aa-%d7%94%d7%92%d7%95%d7%9c%d7%9f/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%9b%d7%95-%d7%91%d7%92%d7%93%d7%99%d7%9a-%d7%9c%d7%91%d7%a0%d7%99%d7%9d-%d7%a7%d7%95%d7%91%d7%a5-%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%9c%d7%99/",
+   "articles": [
+    {
+     "title": "לראות בטוב ה' בארץ החיים",
+     "author": "הרב יואל מנוביץ",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-1-pdf/"
+    },
+    {
+     "title": "עבודת חודש אלול",
+     "author": "הרב אמנון שוגרמן",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-2-pdf/"
+    },
+    {
+     "title": "גדלותה של התשובה",
+     "author": "הרב אברהם שילר",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-3-pdf/"
+    },
+    {
+     "title": "התשובה – שיבה אל השורש",
+     "author": "אלעד הקשר",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-4-pdf/"
+    },
+    {
+     "title": "תשובת הלב",
+     "author": "הרב מוטי פרנקו",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-5-pdf/"
+    },
+    {
+     "title": "נפתולי נפשו של ר' אלעזר בן דורדיא",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-6-pdf/"
+    },
+    {
+     "title": "ויתנו לך כתר מלוכה",
+     "author": "איתמר מור",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-7-pdf/"
+    },
+    {
+     "title": "אבינו מלכנו",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-8-pdf/"
+    },
+    {
+     "title": "טעם אכילת תפוח בדבש",
+     "author": "הרב יהושע שלמה ון-דייק",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-9-pdf/"
+    },
+    {
+     "title": "גועה כבהמה",
+     "author": "הרב יגאל אריאל",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-10-pdf/"
+    },
+    {
+     "title": "דפיקותיה של הנשמה – בין ר' מאיר לאלישע בן אבויה",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-11-pdf/"
+    },
+    {
+     "title": "שימת שלום בניהם",
+     "author": "הרב יהושע שלמה ון-דייק",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-12-pdf/"
+    },
+    {
+     "title": "פוטנציאל מבוזבז – ספר יונה בקריאה אחרת",
+     "author": "שי שצ'ופק",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-13-pdf/"
+    },
+    {
+     "title": "לפני הא-ל ברוך הוא – על האור שבמצוות הוידוי",
+     "author": "הרב שי וינטר",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-14-pdf/"
+    },
+    {
+     "title": "עם הפנים לזמן חורף",
+     "author": "עוז מסוורי",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-15-pdf/"
+    },
+    {
+     "title": "שערי אורה – שיחות קצרות לימי התשובה שנאמרו בבית המדרש",
+     "author": "רבני ישיבת חיספין",
+     "url": "https://asif.co.il/wpfb-file/kol-b-26-16-pdf/"
+    }
+   ]
+  },
+  {
+   "id": "kol-barama-25",
+   "kind": "archive",
+   "series": "קול ברמה",
+   "number": "כה",
+   "title": "פסח דורות",
+   "holiday": "פסח",
+   "year": "תשע״ג",
+   "order": 57720,
+   "asif": "https://asif.co.il/category/%d7%9b%d7%aa%d7%91%d7%99-%d7%a2%d7%aa/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%99%d7%a9%d7%99%d7%91%d7%aa-%d7%94%d7%92%d7%95%d7%9c%d7%9f/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%9b%d7%94-%d7%a4%d7%a1%d7%97-%d7%93%d7%95%d7%a8%d7%95%d7%aa/",
+   "articles": [
+    {
+     "title": "משמעות השם פסח",
+     "author": "הרב יואל מנוביץ",
+     "url": "https://asif.co.il/wpfb-file/kol-p-11-21-pdf/",
+     "pages": "11–21"
+    },
+    {
+     "title": "בין חג המצות לחג הפסח",
+     "author": "הרב איתמר אלדר",
+     "url": "https://asif.co.il/wpfb-file/kol-p-23-41-pdf/",
+     "pages": "23–41"
+    },
+    {
+     "title": "לשני האורות הגדולים",
+     "author": "משה תורג'מן",
+     "url": "https://asif.co.il/wpfb-file/kol-p-43-46-pdf/",
+     "pages": "43–46"
+    },
+    {
+     "title": "דין מצה שמורה",
+     "author": "הרב שי וינטר",
+     "url": "https://asif.co.il/wpfb-file/kol-p-47-58-pdf/",
+     "pages": "47–58"
+    },
+    {
+     "title": "מצוות והגדת לבנך",
+     "author": "הרב יהושע שלמה ון-דייק",
+     "url": "https://asif.co.il/wpfb-file/kol-p-59-69-pdf/",
+     "pages": "59–69"
+    },
+    {
+     "title": "כנגד ארבעה בנים דברה תורה",
+     "author": "הרב שלמה שטרסברג",
+     "url": "https://asif.co.il/wpfb-file/kol-p-71-78-pdf/",
+     "pages": "71–78"
+    },
+    {
+     "title": "מתחיל בגנות ומסיים בשבח",
+     "author": "הרב יגאל אריאל",
+     "url": "https://asif.co.il/wpfb-file/kol-p-79-86-pdf/",
+     "pages": "79–86"
+    },
+    {
+     "title": "אכילת מצה בכל ימי הפסח",
+     "author": "הרב ישי סמואל",
+     "url": "https://asif.co.il/wpfb-file/kol-p-87-92-pdf/",
+     "pages": "87–92"
+    },
+    {
+     "title": "אדם ומדינה במבחן החירות",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-p-93-96-pdf/",
+     "pages": "93–96"
+    },
+    {
+     "title": "על היום ומחר בארבעת הבנים שבהגדה",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-p-97-104-pdf/",
+     "pages": "97–104"
+    },
+    {
+     "title": "שולחן ערוך – מרכז הסדר!",
+     "author": "חננאל טחובר",
+     "url": "https://asif.co.il/wpfb-file/kol-p-105-108-pdf/",
+     "pages": "105–108"
+    },
+    {
+     "title": "קרבן פסח",
+     "author": "הרב מוטי פרנקו",
+     "url": "https://asif.co.il/wpfb-file/kol-p-109-118-pdf/",
+     "pages": "109–118"
+    },
+    {
+     "title": "לבי ובשרי ירננו לאל חי",
+     "author": "הרב מתן לוי",
+     "url": "https://asif.co.il/wpfb-file/kol-p-119-132-pdf/",
+     "pages": "119–132"
+    },
+    {
+     "title": "קריאת ההלל בליל הסדר",
+     "author": "הרב ידידיה שביב",
+     "url": "https://asif.co.il/wpfb-file/kol-p-133-142-pdf/",
+     "pages": "133–142"
+    },
+    {
+     "title": "לשנה הבאה בירושלים הבנויה",
+     "author": "הרב יואל מנוביץ",
+     "url": "https://asif.co.il/wpfb-file/kol-p-143-148-pdf/",
+     "pages": "143–148"
+    }
+   ]
+  },
+  {
+   "id": "kol-barama-24",
+   "kind": "archive",
+   "series": "קול ברמה",
+   "number": "כד",
+   "title": "שמונה ימי בינה",
+   "holiday": "חנוכה",
+   "year": "תשע״ג",
+   "order": 57710,
+   "asif": "https://asif.co.il/category/%d7%9b%d7%aa%d7%91%d7%99-%d7%a2%d7%aa/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%99%d7%a9%d7%99%d7%91%d7%aa-%d7%94%d7%92%d7%95%d7%9c%d7%9f/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%9b%d7%93-%d7%97%d7%a0%d7%95%d7%9b%d7%94-%d7%a9%d7%9e%d7%95%d7%a0%d7%94-%d7%99%d7%9e%d7%99-%d7%91%d7%99%d7%a0%d7%94/",
+   "articles": [
+    {
+     "title": "קדושה אני מבקש",
+     "author": "הרב יואל מנוביץ",
+     "url": "https://asif.co.il/wpfb-file/kol-24-8-16-pdf/",
+     "pages": "8–16"
+    },
+    {
+     "title": "מהדרין מן המהדרין בנר חנוכה",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-24-17-24-pdf/",
+     "pages": "17–24"
+    },
+    {
+     "title": "חנוכה, חג ארצישראלי",
+     "author": "הרב אמנון שוגרמן",
+     "url": "https://asif.co.il/wpfb-file/kol-24-25-26-pdf/",
+     "pages": "25–26"
+    },
+    {
+     "title": "פרסום הנר בנס חנוכה",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-24-27-38-pdf/",
+     "pages": "27–38"
+    },
+    {
+     "title": "גדרי מצוות נר חנוכה",
+     "author": "הרב מנשה שמרלובסקי",
+     "url": "https://asif.co.il/wpfb-file/kol-24-39-50-pdf/",
+     "pages": "39–50"
+    },
+    {
+     "title": "נס וטבע",
+     "author": "הרב יהושע שלמה ון-דייק",
+     "url": "https://asif.co.il/wpfb-file/kol-24-51-59-pdf/",
+     "pages": "51–59"
+    },
+    {
+     "title": "אוזר ישראל בגבורה",
+     "author": "הרב דוד צוקרמן",
+     "url": "https://asif.co.il/wpfb-file/kol-24-63-69-pdf/",
+     "pages": "63–69"
+    },
+    {
+     "title": "לא בבית מדרשנו",
+     "author": "הרב שי וינטר",
+     "url": "https://asif.co.il/wpfb-file/kol-24-71-78-pdf/",
+     "pages": "71–78"
+    },
+    {
+     "title": "ברוך שם כבוד מלכותו לעולם ועד",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-24-81-92-pdf/",
+     "pages": "81–92"
+    },
+    {
+     "title": "כבתה אין זקוק לה ואסור להשתמש לאורה",
+     "author": "מתן לוי",
+     "url": "https://asif.co.il/wpfb-file/kol-24-93-94-pdf/",
+     "pages": "93–94"
+    },
+    {
+     "title": "פנימיות אור חנוכה",
+     "author": "הרב ארז לוי",
+     "url": "https://asif.co.il/wpfb-file/kol-24-97-102-pdf/",
+     "pages": "97–102"
+    },
+    {
+     "title": "בין אור לחושך",
+     "author": "הרב מרדכי פרנקו",
+     "url": "https://asif.co.il/wpfb-file/kol-24-103-110-pdf/",
+     "pages": "103–110"
+    },
+    {
+     "title": "הנהגת שבט לוי",
+     "author": "הרב ידידיה שביב",
+     "url": "https://asif.co.il/wpfb-file/kol-24-113-120-pdf/",
+     "pages": "113–120"
+    },
+    {
+     "title": "חותמו של כהן גדול – קדושת הנשמה",
+     "author": "הרב שי וינטר",
+     "url": "https://asif.co.il/wpfb-file/kol-24-121-124-pdf/",
+     "pages": "121–124"
+    },
+    {
+     "title": "על חנוכה, מדיה ותרבות",
+     "author": "הרב נתנאל אריה",
+     "url": "https://asif.co.il/wpfb-file/kol-24-127-130-pdf/",
+     "pages": "127–130"
+    },
+    {
+     "title": "סיפור חנוכה, הסיפור האמתי",
+     "author": "שי שצ'ופק",
+     "url": "https://asif.co.il/wpfb-file/kol-24-131-134-pdf/",
+     "pages": "131–134"
+    },
+    {
+     "title": "לקט מהלכות חנוכה",
+     "author": "הרב אהרון אייזנטל",
+     "url": "https://asif.co.il/wpfb-file/kol-24-135-136-pdf/",
+     "pages": "135–136"
+    }
+   ]
+  }
+ ]
+}
