@@ -66,6 +66,25 @@ def toc_links(doc, toc_index, offset):
                           'page': a['start'] - 1 + offset, 'to': fitz.Point(0, 0)})
 
 
+def cmyk_to_rgb(doc):
+    """rewrite_images() writes CMYK images as broken JPEGs: the back-cover logo (solid K 85% with a soft mask)
+    came out pale grey and partly white. These files are for screens, so turn CMYK images into RGB first."""
+    seen = set()
+    for page in doc:
+        for im in page.get_images(full=True):
+            x = im[0]
+            if x in seen: continue
+            seen.add(x)
+            pix = fitz.Pixmap(doc, x)
+            if not pix.colorspace or pix.colorspace.n != 4: continue
+            if pix.alpha: pix = fitz.Pixmap(pix, 0)       # the soft mask stays as its own object
+            rgb = fitz.Pixmap(fitz.csRGB, pix)
+            doc.update_stream(x, rgb.samples, compress=True)
+            doc.xref_set_key(x, 'ColorSpace', '/DeviceRGB')
+            for k in ('DecodeParms', 'Decode'): doc.xref_set_key(x, k, 'null')
+            print(f'  CMYK image {x} ({pix.width}x{pix.height}) -> RGB')
+
+
 def save(doc, path):
     doc.save(path, garbage=4, deflate=True, clean=True)
     print(f'  {os.path.basename(path)}  {os.path.getsize(path) / 1024:,.0f} KB, {doc.page_count} pages')
@@ -85,6 +104,7 @@ for r in (FRONT, BACK):
     pg.show_pdf_page(pg.rect, cov, 0, clip=r)
 c.set_metadata({**base_meta, 'title': f'{full_title} – כריכה'})
 c.set_toc([[1, 'כריכה קדמית', 1], [1, 'כריכה אחורית', 2]])
+cmyk_to_rgb(c)
 c.rewrite_images(dpi_threshold=400, dpi_target=300, quality=93)    # keep ~300 dpi, lighter compression
 save(c, os.path.join(asif_dir, f'{name} - כריכה.pdf'))
 pix = c[0].get_pixmap(dpi=300)
@@ -148,6 +168,7 @@ cat = d.pdf_catalog()
 d.xref_set_key(cat, 'ViewerPreferences', '<</Direction/R2L/DisplayDocTitle true>>')
 d.xref_set_key(cat, 'PageLayout', '/OneColumn')
 d.xref_set_key(cat, 'Lang', fitz.get_pdf_str('he'))
+cmyk_to_rgb(d)
 d.rewrite_images(dpi_threshold=190, dpi_target=170, quality=82)  # the cover art: screen resolution, not print
 out = os.path.join(dig_dir, f'{name} - לקריאה.pdf')
 save(d, out)
