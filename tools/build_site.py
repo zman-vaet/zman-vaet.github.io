@@ -478,7 +478,7 @@ def build_text(i, k, T):
   <aside class="join" aria-labelledby="joinH">
     <p class="join-k">{e(i["title"])}</p>
     <h2 id="joinH">רוצים לקבל את הגיליון הבא?</h2>
-    <p>במייל, בוואטסאפ או מודפס עד הבית. בלי עלות.</p>
+    <p>במייל, בווטסאפ או מודפס עד הבית. בלי עלות.</p>
     <span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>
   </aside>
 </footer>
