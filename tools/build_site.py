@@ -16,6 +16,10 @@ ISS.sort(key=lambda x: -x.get('order', 0))
 READERS = [i for i in ISS if i['kind'] == 'reader']
 LATEST = READERS[0] if READERS else None
 URL = S['site_url'].rstrip('/')
+SIGN = S.get('signup', {})
+SIGN_EP = os.environ.get('ZV_SIGNUP_ENDPOINT') or SIGN.get('endpoint', '')   # env override = local testing only
+SIGN_ON = bool(SIGN_EP)
+WA_CHANNEL = SIGN.get('whatsapp_channel', '')
 e = lambda s: html.escape(str(s), quote=True)
 ACCENT = {'חנוכה': '#8e6b2e', 'פסח': '#7d3431', 'פורים': '#5d3d6e', 'ימי התשובה': '#2f4d6e', 'סוכות': '#4f6b3a',
           'שבועות': '#3f6b62', 'תשעה באב': '#4a4a52', 'יום העצמאות': '#2f5d8a'}
@@ -38,6 +42,9 @@ ICON = {
     'minus': '<path d="M6 12h12"/>', 'plus': '<path d="M6 12h12M12 6v12"/>',
     'text': '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
     'type': '<path d="M3.5 18.5L8.5 6l5 12.5M5.3 14h6.4"/><path d="M14.5 18.5l3-7.5 3 7.5M15.6 16h3.8"/>',
+    'mail': '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 7l7.5 6 7.5-6"/>',
+    'pkg': '<path d="M3.5 7.8L12 4l8.5 3.8v8.4L12 20l-8.5-3.8z"/><path d="M3.5 7.8L12 11.6l8.5-3.8M12 11.6V20"/><path d="M7.8 5.9l8.5 3.8"/>',
+    'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 }
 
 
@@ -91,6 +98,8 @@ def head(title, desc, rel, og_img=None, og_url=None, extra_css=(), body_cls='', 
 def topbar(rel, current=''):
     nav = [('#issue', 'הגיליון'), ('#archive', 'ארכיון'), ('#about', 'אודות')]
     links = ''.join(f'<a href="{rel}{h}">{t}</a>' for h, t in nav)
+    if SIGN_ON and current != 'signup':
+        links += f'<a class="nav-join" href="{rel}signup/?src=nav">הרשמה</a>'
     return f'''<header class="topbar">
   <a class="brand" href="{rel or './'}"><span class="brand-mark">{e(S["name"])}</span><span class="brand-sub">ישיבת הגולן</span></a>
   <nav class="topnav" aria-label="ניווט ראשי">{links}</nav>
@@ -108,6 +117,7 @@ def footer(rel):
       <p><span>טל׳ <a href="tel:{c["phone"].replace("-", "")}" dir="ltr">{c["phone"]}</a></span> <span class="sep">·</span>
          <span>פקס <span dir="ltr">{c["fax"]}</span></span> <span class="sep">·</span>
          <a href="mailto:{c["email"]}" dir="ltr">{c["email"]}</a></p>
+      <p class="foot-links">{f'<a href="{rel}signup/?src=footer">הרשמה לקבלת זמן ועט</a> <span class="sep">·</span> ' if SIGN_ON else ''}<a href="{rel}privacy/">מדיניות פרטיות</a>{f' <span class="sep">·</span> <a href="{rel}unsubscribe/">הסרה מרשימת התפוצה</a>' if SIGN_ON else ''}</p>
       <p class="small">כל הזכויות שמורות לישיבת הגולן © {y}</p>
     </div>
   </div>
@@ -185,6 +195,15 @@ def build_home():
 {chr(10).join(rows)}
   </ol>
   <p class="credits">{cred}</p>
+</section>
+''')
+        if SIGN_ON:
+            parts.append(f'''<section class="joinband" aria-labelledby="joinbandH">
+  <div class="jb-in">
+    <span class="jb-icons" aria-hidden="true">{icon("mail")}{icon("pkg")}</span>
+    <div class="jb-text"><h2 id="joinbandH">לקבל את זמן ועט</h2><p>כל גיליון חדש במייל, או החוברת המודפסת עד הבית. בלי עלות.</p></div>
+    <a class="btn primary" href="signup/?src=home"><span>להרשמה</span></a>
+  </div>
 </section>
 ''')
     # archive shelf
@@ -477,9 +496,9 @@ def build_text(i, k, T):
   <section class="more" aria-labelledby="moreH"><h2 id="moreH">עוד בגיליון</h2><ol>{''.join(others)}</ol></section>
   <aside class="join" aria-labelledby="joinH">
     <p class="join-k">{e(i["title"])}</p>
-    <h2 id="joinH">רוצים לקבל את הגיליון הבא?</h2>
-    <p>במייל, בווטסאפ או מודפס עד הבית. בלי עלות.</p>
-    <span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>
+    <h2 id="joinH">רוצים לקבל את זמן ועט?</h2>
+    <p>{'במייל, בווטסאפ' if WA_CHANNEL else 'במייל'} או מודפס עד הבית. בלי עלות.</p>
+    {f'<a class="btn primary" href="{rel}signup/?src=text-{t["slug"]}">להרשמה</a>' if SIGN_ON else '<span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>'}
   </aside>
 </footer>
 </main>
@@ -489,6 +508,144 @@ def build_text(i, k, T):
 </body>
 </html>
 '''
+
+
+# ------------------------------------------------------------------------------------------------- signup / privacy / unsubscribe
+def form_head(title, desc, path, noindex=False):
+    return head(title, desc, '../', og_url=f'{URL}/{path}', extra_css=('form.css',), body_cls='formpage',
+                fonts=('Assistant-Regular', 'Assistant-SemiBold', 'FrankRuhlLibre-Bold'),
+                head_extra='\n<meta name="robots" content="noindex">' if noindex else '')
+
+
+def form_tail():
+    return f'<script src="../assets/js/signup.js?v={V("js/signup.js")}" defer></script>\n'
+
+
+def build_signup():
+    L = LATEST; lid = L['id']; iss = f'{L["holiday"]} {L["year"]}'
+    c = S['contact']
+    closed = '' if SIGN_ON else '<p class="closed" role="note">ההרשמה תיפתח בקרוב.</p>'
+    rel_opts = ''.join(f'<label class="chip"><input type="radio" name="rel" value="{v}"><span>{v}</span></label>'
+                       for v in ('בוגר הישיבה', 'הורה לתלמיד או לבוגר', 'ידיד הישיבה', 'אחר'))
+    return form_head(f'הרשמה לקבלת {S["name"]} – ישיבת הגולן',
+                     f'הרשמה לקבלת {S["name"]}, {S["tagline"]}: במייל, או החוברת המודפסת עד הבית. בלי עלות.', 'signup/') + \
+        '<a class="skip" href="#main">דילוג לתוכן</a>\n' + topbar('../', 'signup') + f'''<main id="main" class="fp">
+  <header class="fp-head">
+    <p class="kicker">{e(S["name"])} · {e(S["tagline"])}</p>
+    <h1>לקבל את זמן ועט</h1>
+    <p class="lede">כל גיליון חדש במייל, או החוברת המודפסת עד הבית. בלי עלות.<br>גיליון {e(iss)} כבר מוכן ומחכה לכם.</p>
+  </header>
+  <div class="fp-grid">
+    <form class="sform" id="sform" novalidate data-endpoint="{e(SIGN_EP)}" data-issue="{e(iss)}" data-contact="{e(c["email"])}">
+      {closed}
+      <fieldset class="how" aria-describedby="e-how">
+        <legend>איך לשלוח לכם?</legend>
+        <p class="hint">אפשר לבחור גם את שתיהן.</p>
+        <div class="tiles">
+          <label class="tile"><input type="checkbox" name="digital" checked><span class="tile-in">{icon("mail")}<strong>במייל</strong><small>קישור לכל גיליון חדש, לקריאה ולהורדה</small><span class="tick">{icon("check")}</span></span></label>
+          <label class="tile"><input type="checkbox" name="print"><span class="tile-in">{icon("pkg")}<strong>מודפס עד הבית</strong><small>החוברת עצמה, בכל מקום בארץ</small><span class="tick">{icon("check")}</span></span></label>
+        </div>
+        <p class="ferr" id="e-how" hidden></p>
+      </fieldset>
+      <fieldset>
+        <legend>פרטים</legend>
+        <div class="row2">
+          <div class="f"><label for="f-first">שם פרטי</label><input id="f-first" name="first" autocomplete="given-name" maxlength="60" required></div>
+          <div class="f"><label for="f-last">שם משפחה</label><input id="f-last" name="last" autocomplete="family-name" maxlength="60" required></div>
+        </div>
+        <div class="f"><label for="f-email">מייל <span class="opt" data-opt="email">(רשות)</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr"></div>
+        <div class="f"><label for="f-phone">טלפון נייד <span class="opt" data-opt="phone">(רשות)</span></label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr"></div>
+      </fieldset>
+      <fieldset class="addr" hidden>
+        <legend>כתובת למשלוח</legend>
+        <div class="f"><label for="f-street">רחוב ומספר בית</label><input id="f-street" name="street" autocomplete="address-line1" maxlength="120"></div>
+        <div class="row2 r-city">
+          <div class="f"><label for="f-city">יישוב</label><input id="f-city" name="city" autocomplete="address-level2" maxlength="60"></div>
+          <div class="f"><label for="f-zip">מיקוד <span class="opt">(רשות)</span></label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="7" dir="ltr"></div>
+        </div>
+        <p class="hint">משלוחים בישראל בלבד. הטלפון ישמש רק לתיאום המשלוח.</p>
+      </fieldset>
+      <fieldset class="rel">
+        <legend>הקשר שלכם לישיבה <span class="opt">(רשות)</span></legend>
+        <div class="chips">{rel_opts}</div>
+        <div class="f cohort" data-cohort hidden><label for="f-cohort">מחזור</label><input id="f-cohort" name="cohort" maxlength="30" placeholder="למשל: שנת העלייה לישיבה"></div>
+      </fieldset>
+      <div class="f consent-f">
+        <label class="consent"><input type="checkbox" name="consent" id="f-consent"><span>אני מאשר/ת לישיבת הגולן לשמור את הפרטים ולשלוח לי את ״{e(S["name"])}״ ועדכונים על גיליונות חדשים. אפשר להסיר את עצמי בכל עת. <a href="../privacy/">מדיניות הפרטיות</a></span></label>
+      </div>
+      <div class="hp" aria-hidden="true"><label>אתר אינטרנט<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="src">
+      <button class="btn primary big" type="submit"{"" if SIGN_ON else " disabled"}><span>הרשמה</span></button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+    <aside class="fp-art" aria-label="מה מקבלים">
+      <img src="../issues/{lid}/hero-640.webp" width="640" height="766" alt="שלושה עותקים של חוברת {e(L["title"])} – {e(iss)}" loading="lazy">
+      <ul class="perks">
+        <li>{icon("check", "i sm")}<span>קובץ מאמרים לכל מועד, מפרי עטם של רבני הישיבה</span></li>
+        <li>{icon("check", "i sm")}<span>גיליון {e(iss)} יישלח כבר עכשיו</span></li>
+        <li>{icon("check", "i sm")}<span>בלי עלות, ואפשר להסיר את עצמכם בכל רגע</span></li>
+      </ul>
+    </aside>
+  </div>
+  <section class="done" id="done" hidden tabindex="-1" aria-labelledby="doneH">
+    <span class="done-mark">{icon("check")}</span>
+    <h2 id="doneH">נרשמתם. תודה!</h2>
+    <ul class="done-list" id="doneList"></ul>
+    <p class="done-act"><a class="btn primary" href="../issues/{lid}/">{icon("book")}<span>לקריאה בגיליון {e(iss)}</span></a></p>
+  </section>
+</main>
+''' + footer('../').replace('</body>', form_tail() + '</body>')
+
+
+PRIVACY = [
+    ('מי אנחנו', ['״{name}״ יוצא לאור בידי {publisher}. ישיבת הגולן אחראית על המידע שנמסר בטופס ההרשמה.']),
+    ('מה נשמר', ['השם, המייל והטלפון. למי שבחר לקבל את החוברת המודפסת, גם הכתובת למשלוח. אם בחרתם לציין, גם הקשר שלכם לישיבה והמחזור. בנוסף נשמרים תאריך ההרשמה והדף שממנו נרשמתם.']),
+    ('בשביל מה', ['רק כדי לשלוח לכם את ״{name}״ ועדכונים על גיליונות חדשים, בדרך שבחרתם. הטלפון משמש לתיאום משלוח מודפס. איננו משתמשים בפרטים לשום מטרה אחרת.',
+                  'אין חובה חוקית למסור את הפרטים, אבל בלעדיהם לא נוכל לשלוח לכם את החוברת.']),
+    ('איפה זה נשמר ומי רואה', ['הפרטים נשמרים בגיליון נתונים בחשבון Google של הישיבה, וגישה אליו יש רק לאנשי הישיבה שעוסקים במשלוח.',
+                               'איננו מוכרים ואיננו מוסרים את הפרטים לאחרים. לצורך המשלוח בלבד ייתכן שימוש בשירות דיוור, בדואר או בחברת שליחויות, והם יקבלו רק את מה שנחוץ למשלוח.']),
+    ('הסרה', ['בכל מייל שנשלח יש קישור להסרה, ואפשר גם להסיר את עצמכם <a href="../unsubscribe/">בדף ההסרה</a>. ההסרה מיידית, ונרשמת אצלנו כתיעוד.']),
+    ('עיון, תיקון ומחיקה', ['אפשר לבקש לעיין במידע שנשמר עליכם, לתקן אותו או למחוק אותו: במייל <a href="mailto:{email}" dir="ltr">{email}</a> או בטלפון <a href="tel:{tel}" dir="ltr">{phone}</a>.']),
+    ('האתר עצמו', ['אין באתר כלי מעקב, פרסומות או עוגיות. העדפות הקריאה (גודל האות, הרקע) נשמרות רק בדפדפן שלכם.']),
+]
+
+
+def build_privacy():
+    c = S['contact']
+    fill = dict(name=e(S['name']), publisher=e(S['publisher']), email=e(c['email']), phone=e(c['phone']), tel=c['phone'].replace('-', ''))
+    body = ''.join(f'<section><h2>{h}</h2>' + ''.join(f'<p>{p.format(**fill)}</p>' for p in ps) + '</section>' for h, ps in PRIVACY)
+    return form_head(f'מדיניות פרטיות – {S["name"]}', f'מה נשמר כשנרשמים לקבלת {S["name"]}, ולמה.', 'privacy/') + \
+        '<a class="skip" href="#main">דילוג לתוכן</a>\n' + topbar('../') + f'''<main id="main" class="fp prose">
+  <header class="fp-head"><p class="kicker">{e(S["name"])} · ישיבת הגולן</p><h1>מדיניות פרטיות</h1></header>
+  <div class="prose-body">{body}<p class="updated">עודכן בדצמבר 2026</p></div>
+</main>
+''' + footer('../')
+
+
+def build_unsub():
+    c = S['contact']
+    return form_head(f'הסרה מרשימת התפוצה – {S["name"]}', f'הסרה מרשימת התפוצה של {S["name"]}.', 'unsubscribe/', noindex=True) + \
+        '<a class="skip" href="#main">דילוג לתוכן</a>\n' + topbar('../') + f'''<main id="main" class="fp narrow">
+  <header class="fp-head"><p class="kicker">{e(S["name"])} · ישיבת הגולן</p><h1>הסרה מרשימת התפוצה</h1></header>
+  <div class="sform" id="unsub" data-endpoint="{e(SIGN_EP)}" data-contact="{e(c["email"])}">
+    <div id="u-token" hidden>
+      <p class="u-q">להסיר אתכם מרשימת התפוצה של ״{e(S["name"])}״? לא נשלח אליכם עוד, לא במייל ולא בדואר.</p>
+      <button class="btn primary big" type="button" id="u-go"><span>כן, הסירו אותי</span></button>
+    </div>
+    <form id="u-key" novalidate>
+      <p class="u-q">הקלידו את המייל שלכם, או את הטלפון אם נרשמתם למשלוח מודפס, ונסיר אתכם מיד.</p>
+      <div class="f"><label for="u-val">מייל או טלפון</label><input id="u-val" name="key" autocomplete="email" maxlength="120" dir="ltr"></div>
+      <button class="btn primary big" type="submit"><span>הסרה</span></button>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="done small" id="done" hidden tabindex="-1">
+      <span class="done-mark">{icon("check")}</span>
+      <h2>הוסרתם מהרשימה</h2>
+      <p id="doneMsg">ההסרה נרשמה אצלנו. אם תתחרטו, תמיד אפשר <a href="../signup/?src=unsub">להירשם שוב</a>.</p>
+    </div>
+  </div>
+</main>
+''' + footer('../').replace('</body>', form_tail() + '</body>')
 
 
 def write(rel_path, text):
@@ -509,7 +666,10 @@ for i in ISS:
     else: write(os.path.join('archive', i['id'], 'index.html'), build_archive(i))
 write('404.html', head(f'הדף לא נמצא – {S["name"]}', S['tagline'], '/' if False else '', body_cls='notfound').replace('href="assets/', f'href="{URL}/assets/') +
       f'<main class="nf"><p class="brand-mark">{e(S["name"])}</p><h1>הדף לא נמצא</h1><p><a class="btn primary" href="{URL}/">לדף הבית</a></p></main></body></html>\n')
-urls = [URL + '/'] + [f'{URL}/issues/{i["id"]}/' if i['kind'] == 'reader' else f'{URL}/archive/{i["id"]}/' for i in ISS] + text_urls
+write(os.path.join('signup', 'index.html'), build_signup())
+write(os.path.join('privacy', 'index.html'), build_privacy())
+write(os.path.join('unsubscribe', 'index.html'), build_unsub())
+urls = [URL + '/'] + ([URL + '/signup/'] if SIGN_ON else []) + [URL + '/privacy/'] + [f'{URL}/issues/{i["id"]}/' if i['kind'] == 'reader' else f'{URL}/archive/{i["id"]}/' for i in ISS] + text_urls
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')

@@ -14,5 +14,9 @@
   "email": "maz@ygolan.org"
  },
  "asif_all": "https://asif.co.il/category/%d7%9b%d7%aa%d7%91%d7%99-%d7%a2%d7%aa/%d7%a7%d7%95%d7%9c-%d7%91%d7%a8%d7%9e%d7%94-%d7%99%d7%a9%d7%99%d7%91%d7%aa-%d7%94%d7%92%d7%95%d7%9c%d7%9f/",
- "archive_note": "לפני ״זמן ועט״ ראו אור קובצי המועדים של הישיבה בסדרת ״קול ברמה״. המאמרים שמורים בספריית אסיף, ומכאן אפשר להגיע לכל אחד מהם."
+ "archive_note": "לפני ״זמן ועט״ ראו אור קובצי המועדים של הישיבה בסדרת ״קול ברמה״. המאמרים שמורים בספריית אסיף, ומכאן אפשר להגיע לכל אחד מהם.",
+ "signup": {
+  "endpoint": "https://script.google.com/macros/s/AKfycbyoO9YRhCt2y5YVIZeKYgqXR_ZDdiEGeTh1WVL7750oEWNq88OS6GASAcWXH5bvLKbz/exec",
+  "whatsapp_channel": ""
+ }
 }
