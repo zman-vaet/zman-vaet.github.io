@@ -103,7 +103,7 @@ page = f'''<!doctype html>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background:{INK};border-radius:14px;">
       <tr><td dir="rtl" style="padding:26px 26px 28px;text-align:center;font-family:{SANS};">
         <p style="margin:0 0 6px;font-family:{SERIF};font-size:23px;font-weight:bold;line-height:1.3;color:#f8f1e2;">החוברת המודפסת – עד הבית</p>
-        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#d9ccb3;">{join_html}.<br>אפשר להירשם גם לקבלת הגיליונות הבאים במייל. בלי עלות.</p>
+        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#d9ccb3;">{join_html}.<br>אפשר להירשם גם לקבלת הגיליונות הבאים במייל. ללא עלות.</p>
         {button(SIGNUP, "להרשמה", "#d8bd86", INK)}
       </td></tr>
     </table>
@@ -143,7 +143,7 @@ plain = f'''בס״ד
 
 {join_line}:
 {SIGNUP}
-(אפשר להירשם גם לקבלת הגיליונות הבאים במייל. בלי עלות.)
+(אפשר להירשם גם לקבלת הגיליונות הבאים במייל. ללא עלות.)
 
 חג אורים שמח!
 ישיבת הגולן

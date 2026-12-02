@@ -201,7 +201,7 @@ def build_home():
             parts.append(f'''<section class="joinband" aria-labelledby="joinbandH">
   <div class="jb-in">
     <span class="jb-icons" aria-hidden="true">{icon("mail")}{icon("pkg")}</span>
-    <div class="jb-text"><h2 id="joinbandH">לקבל את זמן ועט</h2><p>כל גיליון חדש במייל, או החוברת המודפסת עד הבית. בלי עלות.</p></div>
+    <div class="jb-text"><h2 id="joinbandH">לקבל את זמן ועט</h2><p>כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.</p></div>
     <a class="btn primary" href="signup/?src=home"><span>להרשמה</span></a>
   </div>
 </section>
@@ -497,7 +497,7 @@ def build_text(i, k, T):
   <aside class="join" aria-labelledby="joinH">
     <p class="join-k">{e(i["title"])}</p>
     <h2 id="joinH">רוצים לקבל את זמן ועט?</h2>
-    <p>{'במייל, בווטסאפ' if WA_CHANNEL else 'במייל'} או מודפס עד הבית. בלי עלות.</p>
+    <p>{'במייל, בווטסאפ' if WA_CHANNEL else 'במייל'} או מודפס עד הבית. ללא עלות.</p>
     {f'<a class="btn primary" href="{rel}signup/?src=text-{t["slug"]}">להרשמה</a>' if SIGN_ON else '<span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>'}
   </aside>
 </footer>
@@ -528,12 +528,12 @@ def build_signup():
     rel_opts = ''.join(f'<label class="chip"><input type="radio" name="rel" value="{v}"><span>{v}</span></label>'
                        for v in ('בוגר הישיבה', 'הורה לתלמיד או לבוגר', 'ידיד הישיבה', 'אחר'))
     return form_head(f'הרשמה לקבלת {S["name"]} – ישיבת הגולן',
-                     f'הרשמה לקבלת {S["name"]}, {S["tagline"]}: במייל, או החוברת המודפסת עד הבית. בלי עלות.', 'signup/') + \
+                     f'הרשמה לקבלת {S["name"]}, {S["tagline"]}: במייל, או החוברת המודפסת עד הבית. ללא עלות.', 'signup/') + \
         '<a class="skip" href="#main">דילוג לתוכן</a>\n' + topbar('../', 'signup') + f'''<main id="main" class="fp">
   <header class="fp-head">
     <p class="kicker">{e(S["name"])} · {e(S["tagline"])}</p>
     <h1>לקבל את זמן ועט</h1>
-    <p class="lede">כל גיליון חדש במייל, או החוברת המודפסת עד הבית. בלי עלות.<br>גיליון {e(iss)} כבר מוכן ומחכה לכם.</p>
+    <p class="lede">כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.<br>גיליון {e(iss)} כבר מוכן ומחכה לכם.</p>
   </header>
   <div class="fp-grid">
     <form class="sform" id="sform" novalidate data-endpoint="{e(SIGN_EP)}" data-issue="{e(iss)}" data-contact="{e(c["email"])}">
@@ -583,7 +583,7 @@ def build_signup():
       <ul class="perks">
         <li>{icon("check", "i sm")}<span>קובץ מאמרים לכל מועד, מפרי עטם של רבני הישיבה</span></li>
         <li>{icon("check", "i sm")}<span>גיליון {e(iss)} יישלח כבר עכשיו</span></li>
-        <li>{icon("check", "i sm")}<span>בלי עלות, ואפשר להסיר את עצמכם בכל רגע</span></li>
+        <li>{icon("check", "i sm")}<span>ללא עלות, ואפשר להסיר את עצמכם בכל רגע</span></li>
       </ul>
     </aside>
   </div>
