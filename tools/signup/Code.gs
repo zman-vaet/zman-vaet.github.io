@@ -10,14 +10,19 @@
  *   הסרות          – every removal request, kept as a record (also requests for people not on this list)
  *   יומן           – short technical log
  *   למשלוח במייל   – live view of active email subscribers (with each person's removal link)
- *   למשלוח מודפס   – live view of active print subscribers (address labels)
+ *   למשלוח מודפס   – live view of active print subscribers (address labels), with the issue each one starts from
+ *
+ * Print: an issue is sent in print until its print deadline (decided for each issue). The site sends the issue's name and that moment
+ * (print_until); a print signup made before it gets that issue, one made after it starts from the next issue.
+ * The column "מודפס מגיליון" says which.
  */
 
 const SITE = 'https://zman-vaet.github.io';
 const TZ = 'Asia/Jerusalem';
 const SUBS = 'נרשמים', REMOVED = 'הסרות', LOG = 'יומן', VIEW_MAIL = 'למשלוח במייל', VIEW_PRINT = 'למשלוח מודפס';
 const HEAD = ['נרשם בתאריך', 'עודכן', 'שם פרטי', 'שם משפחה', 'מייל', 'טלפון', 'במייל', 'מודפס',
-              'רחוב ומספר', 'יישוב', 'מיקוד', 'קשר לישיבה', 'מחזור', 'מקור', 'סטטוס', 'הוסר בתאריך', 'קישור הסרה', 'מזהה'];
+              'רחוב ומספר', 'יישוב', 'מיקוד', 'קשר לישיבה', 'מחזור', 'מקור', 'סטטוס', 'הוסר בתאריך', 'קישור הסרה', 'מזהה',
+              'מודפס מגיליון'];
 const C = {};
 HEAD.forEach((h, i) => { C[h] = i; });
 const ACTIVE = 'פעיל', GONE = 'הוסר', YES = 'כן', NO = 'לא';
@@ -39,7 +44,7 @@ function doPost(e) {
   }
 }
 
-function doGet() { return out({ ok: true, service: 'zman-vaet-signup' }); }
+function doGet() { return out({ ok: true, service: 'zman-vaet-signup', v: 2 }); }      // v2: column מודפס מגיליון
 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -53,6 +58,7 @@ function signup(d) {
     digital: d.digital === true, print: d.print === true, street: clean(d.street, 120), city: clean(d.city, 60),
     zip: String(d.zip || '').replace(/\D/g, '').slice(0, 7), rel: clean(d.rel, 40), cohort: clean(d.cohort, 30), src: clean(d.src, 60)
   };
+  v.printFrom = printFrom(clean(d.issue, 40), clean(d.print_until, 40));
   const bad = [];
   if (!v.first || !v.last) bad.push('name');
   if (!v.digital && !v.print) bad.push('how');
@@ -85,6 +91,7 @@ function signup(d) {
 
   // already here: keep what they had, add what is new (a removal is undone by signing up again)
   const row = rows[at].slice();
+  while (row.length < HEAD.length) row.push('');
   const wasGone = row[C['סטטוס']] === GONE;
   fill(row, v, wasGone);
   row[C['עודכן']] = now; row[C['סטטוס']] = ACTIVE; row[C['הוסר בתאריך']] = '';
@@ -96,6 +103,8 @@ function signup(d) {
 
 // write the submitted values into a row. fresh = replace the delivery choice instead of adding to it
 function fill(row, v, fresh) {
+  const hadPrint = !fresh && row[C['מודפס']] === YES;
+  if (v.print && !(hadPrint && row[C['מודפס מגיליון']])) row[C['מודפס מגיליון']] = v.printFrom;
   row[C['שם פרטי']] = v.first; row[C['שם משפחה']] = v.last;
   if (v.email) row[C['מייל']] = v.email;
   if (v.phone) row[C['טלפון']] = v.phone;
@@ -104,6 +113,13 @@ function fill(row, v, fresh) {
   if (v.print) { row[C['רחוב ומספר']] = v.street; row[C['יישוב']] = v.city; row[C['מיקוד']] = v.zip; }
   if (v.rel) row[C['קשר לישיבה']] = v.rel;
   if (v.cohort) row[C['מחזור']] = v.cohort;
+}
+
+// the first issue a print signup made now will get: this one until its print deadline, then the next one
+function printFrom(issue, until) {
+  if (!issue) return '';
+  const t = Date.parse(until);
+  return isNaN(t) || Date.now() < t ? issue : 'הבא (אחרי ' + issue + ')';
 }
 
 // ------------------------------------------------------------------ removal
@@ -173,14 +189,14 @@ function setup() {
     }
     return sh;
   };
-  make(SUBS, HEAD, [120, 120, 90, 100, 200, 110, 60, 60, 170, 100, 70, 130, 80, 110, 60, 120, 330, 80]);
+  make(SUBS, HEAD, [120, 120, 90, 100, 200, 110, 60, 60, 170, 100, 70, 130, 80, 110, 60, 120, 330, 80, 170]);
   make(REMOVED, ['תאריך', 'מייל', 'טלפון', 'שם', 'דרך', 'תוצאה'], [120, 200, 110, 140, 110, 230]);
   make(LOG, ['תאריך', 'פעולה', 'תוצאה', 'מי'], [120, 90, 260, 200]);
 
-  const q = (cols, where) => `=QUERY('${SUBS}'!A:R, "select ${cols} where ${where} and O = '${ACTIVE}'", 1)`;
+  const q = (cols, where) => `=QUERY('${SUBS}'!A:S, "select ${cols} where ${where} and O = '${ACTIVE}'", 1)`;
   const v1 = make(VIEW_MAIL); v1.clear(); v1.getRange('A1').setFormula(q('C, D, E, Q', `G = '${YES}'`));
-  const v2 = make(VIEW_PRINT); v2.clear(); v2.getRange('A1').setFormula(q('C, D, I, J, K, F', `H = '${YES}'`));
-  [v1, v2].forEach(sh => sh.getRange(1, 1, 1, 6).setFontWeight('bold'));
+  const v2 = make(VIEW_PRINT); v2.clear(); v2.getRange('A1').setFormula(q('C, D, I, J, K, F, S', `H = '${YES}'`));
+  [v1, v2].forEach(sh => sh.getRange(1, 1, 1, 7).setFontWeight('bold'));
 
   const first = ss.getSheets()[0];
   if (first.getName() !== SUBS && first.getLastRow() === 0 && /^(Sheet|גיליון)\s*1$/.test(first.getName())) ss.deleteSheet(first);

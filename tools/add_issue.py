@@ -81,9 +81,15 @@ if A.hero:                                                    # the home page's 
 # ------------------------------------------------------------------ record it
 dp = os.path.join(ROOT, 'data', 'issues.json')
 D = json.load(open(dp, encoding='utf-8')) if os.path.exists(dp) else {'issues': []}
+# print_until = the last moment a print signup still gets this issue (ISO, Israel time), e.g. "2027-04-14T23:59:00+03:00".
+# It is decided for each issue, at the latest the holiday itself. From then on the site and the sheet treat a print
+# signup as one for the next issue.
+if not M.get('print_until'):
+    print('  ! no "print_until" in the meta file: the site will offer this issue in print with no end date')
 entry = {
     'id': iid, 'kind': 'reader', 'series': M['series'], 'title': M['title'], 'subtitle': M['subtitle'],
     'holiday': M['holiday'], 'year': M['year'], 'year_plain': M['year_plain'], 'hebdate': M['hebdate'],
+    'print_until': M.get('print_until', ''),
     'order': M.get('order', 0), 'publisher': M['publisher'], 'credits': M.get('credits', []),
     'pages': N, 'ratio': round(pw / ph, 5), 'pdf': pdf_name,
     'pdf_download': f'{M["series"]} - {M["holiday"]} {M["year_plain"]}.pdf',

@@ -21,6 +21,22 @@ SIGN_EP = os.environ.get('ZV_SIGNUP_ENDPOINT') or SIGN.get('endpoint', '')   # e
 SIGN_ON = bool(SIGN_EP)
 WA_CHANNEL = SIGN.get('whatsapp_channel', '')
 e = lambda s: html.escape(str(s), quote=True)
+
+# The latest issue goes out in print until its print deadline (issues.json → print_until, decided for each issue, at
+# the latest the holiday itself). From then on it is read on the site only, and every invitation to sign up is for the next issue.
+PRINT_UNTIL = (LATEST or {}).get('print_until', '')
+PRINT_OVER = bool(PRINT_UNTIL) and datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime.fromisoformat(PRINT_UNTIL)
+
+
+def phase(before, after, tag='span'):
+    """Text that changes at the latest issue's print deadline. Built after that moment, only the 'after' text is
+    written. Built before it, both are, and site.js swaps them at that moment, so the live site turns over by itself."""
+    if not PRINT_UNTIL:
+        return before
+    if PRINT_OVER:
+        return after
+    u = e(PRINT_UNTIL)
+    return f'<{tag} data-phase="before" data-until="{u}">{before}</{tag}><{tag} data-phase="after" data-until="{u}" hidden>{after}</{tag}>'
 ACCENT = {'חנוכה': '#8e6b2e', 'פסח': '#7d3431', 'פורים': '#5d3d6e', 'ימי התשובה': '#2f4d6e', 'סוכות': '#4f6b3a',
           'שבועות': '#3f6b62', 'תשעה באב': '#4a4a52', 'יום העצמאות': '#2f5d8a'}
 HEB_NUM = 'א ב ג ד ה ו ז ח ט י יא יב יג יד טו טז יז יח יט כ'.split()
@@ -201,7 +217,7 @@ def build_home():
             parts.append(f'''<section class="joinband" aria-labelledby="joinbandH">
   <div class="jb-in">
     <span class="jb-icons" aria-hidden="true">{icon("mail")}{icon("pkg")}</span>
-    <div class="jb-text"><h2 id="joinbandH">לקבל את זמן ועט</h2><p>כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.</p></div>
+    <div class="jb-text"><h2 id="joinbandH">{phase('לקבל את זמן ועט', 'לקבל את הגיליון הבא')}</h2><p>{phase('כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.', 'במייל, או החוברת המודפסת עד הבית. ללא עלות.')}</p></div>
     <a class="btn primary" href="signup/?src=home"><span>להרשמה</span></a>
   </div>
 </section>
@@ -496,7 +512,7 @@ def build_text(i, k, T):
   <section class="more" aria-labelledby="moreH"><h2 id="moreH">עוד בגיליון</h2><ol>{''.join(others)}</ol></section>
   <aside class="join" aria-labelledby="joinH">
     <p class="join-k">{e(i["title"])}</p>
-    <h2 id="joinH">רוצים לקבל את זמן ועט?</h2>
+    <h2 id="joinH">{phase('רוצים לקבל את זמן ועט?', 'רוצים לקבל את הגיליון הבא?')}</h2>
     <p>{'במייל, בווטסאפ' if WA_CHANNEL else 'במייל'} או מודפס עד הבית. ללא עלות.</p>
     {f'<a class="btn primary" href="{rel}signup/?src=text-{t["slug"]}">להרשמה</a>' if SIGN_ON else '<span class="btn primary is-soon" aria-disabled="true">להרשמה <small>(בקרוב)</small></span>'}
   </aside>
@@ -533,17 +549,18 @@ def build_signup():
   <header class="fp-head">
     <p class="kicker">{e(S["name"])} · {e(S["tagline"])}</p>
     <h1>לקבל את זמן ועט</h1>
-    <p class="lede">כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.<br>גיליון {e(iss)} כבר מוכן ומחכה לכם.</p>
+    <p class="lede">{phase(f'כל גיליון חדש במייל, או החוברת המודפסת עד הבית. ללא עלות.<br>גיליון {e(iss)} כבר מוכן ומחכה לכם.',
+                          f'הרשמה לגיליון הבא: במייל, או החוברת המודפסת עד הבית. ללא עלות.<br>את גיליון {e(iss)} אפשר לקרוא כבר עכשיו <a href="../issues/{lid}/">כאן באתר</a>.')}</p>
   </header>
   <div class="fp-grid">
-    <form class="sform" id="sform" novalidate data-endpoint="{e(SIGN_EP)}" data-issue="{e(iss)}" data-contact="{e(c["email"])}">
+    <form class="sform" id="sform" novalidate data-endpoint="{e(SIGN_EP)}" data-issue="{e(iss)}" data-print-until="{e(PRINT_UNTIL)}" data-contact="{e(c["email"])}">
       {closed}
       <fieldset class="how" aria-describedby="e-how">
         <legend>איך לשלוח לכם?</legend>
         <p class="hint">אפשר לבחור גם את שתיהן.</p>
         <div class="tiles">
           <label class="tile"><input type="checkbox" name="digital" checked><span class="tile-in">{icon("mail")}<strong>במייל</strong><small>קישור לכל גיליון חדש, לקריאה ולהורדה</small><span class="tick">{icon("check")}</span></span></label>
-          <label class="tile"><input type="checkbox" name="print"><span class="tile-in">{icon("pkg")}<strong>מודפס עד הבית</strong><small>החוברת עצמה, בכל מקום בארץ</small><span class="tick">{icon("check")}</span></span></label>
+          <label class="tile"><input type="checkbox" name="print"><span class="tile-in">{icon("pkg")}<strong>מודפס עד הבית</strong><small>{phase('החוברת עצמה, בכל מקום בארץ', 'החל מהגיליון הבא, בכל מקום בארץ')}</small><span class="tick">{icon("check")}</span></span></label>
         </div>
         <p class="ferr" id="e-how" hidden></p>
       </fieldset>
@@ -582,7 +599,7 @@ def build_signup():
       <img src="../issues/{lid}/hero-640.webp" width="640" height="766" alt="שלושה עותקים של חוברת {e(L["title"])} – {e(iss)}" loading="lazy">
       <ul class="perks">
         <li>{icon("check", "i sm")}<span>קובץ מאמרים לכל מועד, מפרי עטם של רבני הישיבה</span></li>
-        <li>{icon("check", "i sm")}<span>גיליון {e(iss)} יישלח כבר עכשיו</span></li>
+        <li>{icon("check", "i sm")}<span>{phase(f'גיליון {e(iss)} יישלח כבר עכשיו', 'הגיליון הבא יגיע אליכם עם צאתו')}</span></li>
         <li>{icon("check", "i sm")}<span>ללא עלות, ואפשר להסיר את עצמכם בכל רגע</span></li>
       </ul>
     </aside>

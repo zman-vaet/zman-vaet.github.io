@@ -49,4 +49,20 @@
     const b = e.target.closest('[data-share]');
     if (b) { e.preventDefault(); window.ZVshare(b.dataset.title || document.title, b.dataset.url || location.href); }
   });
+
+  // Texts that change at the latest issue's print deadline: from then on the issue is read here only, and
+  // the invitations to sign up are for the next issue. The build writes both texts while that moment is ahead.
+  const swap = () => {
+    let next = Infinity;
+    document.querySelectorAll('[data-phase]').forEach(el => {
+      const t = Date.parse(el.dataset.until);
+      if (isNaN(t)) return;
+      const over = Date.now() >= t;
+      el.hidden = (el.dataset.phase === 'after') !== over;
+      if (!over) next = Math.min(next, t);
+    });
+    const wait = next - Date.now();
+    if (wait < 2 ** 31 - 1) setTimeout(swap, wait + 1000);     // a page left open turns over on time too
+  };
+  swap();
 })();

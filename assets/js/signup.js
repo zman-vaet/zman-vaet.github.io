@@ -45,6 +45,9 @@
     const addr = $('.addr', F), cohort = $('[data-cohort]', F), how = $('.how', F);
     el.src.value = (new URLSearchParams(location.search).get('src') || '').slice(0, 60);
     let tried = false;
+    // after the issue's print deadline it is no longer sent in print: a print signup is for the next issue
+    const until = Date.parse(F.dataset.printUntil || '');
+    const printOver = () => !isNaN(until) && Date.now() >= until;
 
     const sync = () => {
       const p = el.print.checked, d = el.digital.checked;
@@ -101,7 +104,8 @@
         street: el.print.checked ? el.street.value.trim() : '', city: el.print.checked ? el.city.value.trim() : '',
         zip: el.print.checked ? digits(el.zip.value) : '', rel: rel ? rel.value : '',
         cohort: rel && rel.value === 'בוגר הישיבה' ? el.cohort.value.trim() : '',
-        consent: true, src: el.src.value, website: el.website.value, ms: Date.now() - T0
+        consent: true, src: el.src.value, website: el.website.value, ms: Date.now() - T0,
+        issue: F.dataset.issue || '', print_until: F.dataset.printUntil || ''
       };
       say(st, ''); busy(btn, true, 'שולחים…');
       try {
@@ -122,7 +126,11 @@
         ul.append(x);
       };
       if (r.updated) li('הפרטים שלכם היו אצלנו כבר, ועדכנו אותם.');
-      if (d.print) li('גיליון ' + F.dataset.issue + ' יישלח אליכם בקרוב, מודפס, אל ', { b: d.street + ', ' + d.city }, '.');
+      if (d.print) {
+        const to = { b: d.street + ', ' + d.city };
+        if (printOver()) li('את הגיליון הבא נשלח אליכם מודפס, אל ', to, '.');
+        else li('גיליון ' + F.dataset.issue + ' יישלח אליכם בקרוב, מודפס, אל ', to, '.');
+      }
       if (d.digital) li('כל גיליון חדש יגיע אליכם למייל ', { b: d.email }, '.');
       $('#doneH').textContent = 'תודה, ' + d.first + '! נרשמתם.';
       const main = F.closest('.fp'); main.classList.add('is-done');

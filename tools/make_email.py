@@ -6,8 +6,11 @@ into a mailing tool), plus a plain-text version and a WhatsApp version.
 The .docx holds the message as written by the yeshiva: first paragraph = greeting, a paragraph with "להירשם" = the
 signup line, everything else = body. The wording is kept as is. campaign defaults to email-<holiday id>, and is
 added to the signup link (?src=) so the sheet shows where people came from.
+
+Made after the issue's print deadline (issues.json → print_until), the issue is no longer sent in print, so the
+signup line and block invite to the next issue instead ("את החוברת" in the signup line becomes "את הגיליון הבא").
 """
-import html, json, os, re, sys, zipfile
+import datetime, html, json, os, re, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
@@ -16,6 +19,8 @@ L = [i for i in ISS if i['kind'] == 'reader'][0]
 URL = S['site_url'].rstrip('/')
 e = lambda s: html.escape(str(s), quote=True)
 HEB_NUM = 'א ב ג ד ה ו ז ח ט י'.split()
+PU = L.get('print_until', '')
+PRINT_OVER = bool(PU) and datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime.fromisoformat(PU)
 
 docx, out_dir = sys.argv[1], sys.argv[2]
 camp = sys.argv[3] if len(sys.argv) > 3 else 'email-' + L['id'].split('-')[0]
@@ -27,6 +32,10 @@ paras = [p for p in paras if p]
 greet, rest = paras[0], paras[1:]
 join_line = next((p for p in rest if 'להירשם' in p), '')
 body = [p for p in rest if p != join_line]
+if PRINT_OVER:
+    join_line = join_line.replace('את החוברת', 'את הגיליון הבא') if 'את החוברת' in join_line else 'הרוצה לקבל את הגיליון הבא לביתו מוזמן להירשם כאן'
+JOIN_HEAD = 'הגיליון הבא – עד הבית' if PRINT_OVER else 'החוברת המודפסת – עד הבית'
+JOIN_MORE = 'אפשר להירשם גם לקבלה במייל. ללא עלות.' if PRINT_OVER else 'אפשר להירשם גם לקבלת הגיליונות הבאים במייל. ללא עלות.'
 
 iss = f'{L["holiday"]} {L["year"]}'
 READ = f'{URL}/issues/{L["id"]}/'
@@ -64,7 +73,7 @@ rows = ''.join(
     f'<a href="{link}" style="color:{INK};text-decoration:none;font-weight:bold;">{e(t)}</a><br>'
     f'<span style="color:{MUTED};font-size:14.5px;">{e(au)}</span></td></tr>' for n, t, au, link in arts)
 body_html = ''.join(f'<p style="margin:0 0 14px;">{e(p)}</p>' for p in body)
-pre = f'{S["name"]} – {iss}: לקריאה בחוברת, ולהרשמה לקבלת החוברת הביתה.'
+pre = f'{S["name"]} – {iss}: לקריאה בחוברת, ולהרשמה לקבלת {"הגיליון הבא" if PRINT_OVER else "החוברת"} הביתה.'
 
 page = f'''<!doctype html>
 <html lang="he" dir="rtl">
@@ -102,8 +111,8 @@ page = f'''<!doctype html>
   <tr><td class="px" style="padding:0 30px 30px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background:{INK};border-radius:14px;">
       <tr><td dir="rtl" style="padding:26px 26px 28px;text-align:center;font-family:{SANS};">
-        <p style="margin:0 0 6px;font-family:{SERIF};font-size:23px;font-weight:bold;line-height:1.3;color:#f8f1e2;">החוברת המודפסת – עד הבית</p>
-        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#d9ccb3;">{join_html}.<br>אפשר להירשם גם לקבלת הגיליונות הבאים במייל. ללא עלות.</p>
+        <p style="margin:0 0 6px;font-family:{SERIF};font-size:23px;font-weight:bold;line-height:1.3;color:#f8f1e2;">{JOIN_HEAD}</p>
+        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#d9ccb3;">{join_html}.<br>{JOIN_MORE}</p>
         {button(SIGNUP, "להרשמה", "#d8bd86", INK)}
       </td></tr>
     </table>
@@ -143,7 +152,7 @@ plain = f'''בס״ד
 
 {join_line}:
 {SIGNUP}
-(אפשר להירשם גם לקבלת הגיליונות הבאים במייל. ללא עלות.)
+({JOIN_MORE})
 
 חג אורים שמח!
 ישיבת הגולן
@@ -168,7 +177,7 @@ wa = f'''בס״ד
 חג אורים שמח!
 ישיבת הגולן
 '''
-subjects = [f'{S["name"]} – גיליון {iss} מישיבת הגולן', f'לקראת חנוכה: {S["name"]}, קובץ מאמרים מרבני ישיבת הגולן']
+subjects = [f'{S["name"]} – גיליון {iss} מישיבת הגולן', f'{"לכבוד" if PRINT_OVER else "לקראת"} {L["holiday"]}: {S["name"]}, קובץ מאמרים מרבני ישיבת הגולן']
 
 os.makedirs(out_dir, exist_ok=True)
 open(os.path.join(out_dir, 'מייל לבוגרים.html'), 'w', encoding='utf-8', newline='\n').write(page)
