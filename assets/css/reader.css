@@ -11,24 +11,37 @@ body.reader-page::before { opacity: .35; mix-blend-mode: soft-light; }
     linear-gradient(#231e26, #17141a 70%);
 }
 
-/* ---------------------------------------------------------------- top bar */
-.rbar { position: relative; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
+/* ---------------------------------------------------------------- top bar: home and issue | booklet / reading mode | contents, more */
+.rbar { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
   background: linear-gradient(rgba(18, 15, 20, .9), rgba(18, 15, 20, .55)); border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.rb-start { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rb-home { display: inline-flex; align-items: center; gap: 4px; color: #eadcbd; text-decoration: none; font-family: var(--serif); font-weight: 900; font-size: 22px; padding: 4px 6px 4px 10px; border-radius: 10px; white-space: nowrap; }
 .rb-home:hover { background: rgba(255, 255, 255, .07); }
-.rb-title { flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
-.rb-title strong { display: block; font-family: var(--serif); font-size: 18px; font-weight: 700; color: #f3e8d2; }
+.rb-title { min-width: 0; line-height: 1.25; }
+.rb-title strong { display: block; font-family: var(--serif); font-size: 17px; font-weight: 700; color: #f3e8d2; white-space: nowrap; }
 .rb-title span { display: block; font-size: 12.5px; color: #b5a88f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rb-tools { display: flex; align-items: center; gap: 2px; }
-.rb-tools button, .rb-tools a {
+.rb-switch { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgba(234, 220, 189, .28); background: rgba(255, 255, 255, .05); font-size: 15px; }
+.rb-switch a, .rb-switch span.on { display: inline-flex; align-items: center; gap: 6px; padding: 6px 15px; border-radius: 999px; text-decoration: none; color: #eadcbd; line-height: 1.2; white-space: nowrap; }
+.rb-switch a:hover { background: rgba(255, 255, 255, .1); color: #fff4dc; }
+.rb-switch span.on { background: #eadcbd; color: #1d1a20; font-weight: 600; }
+.rb-tools { justify-self: end; display: flex; align-items: center; gap: 2px; }
+.rb-tools button {
   appearance: none; border: 0; background: transparent; color: #eadcbd; display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 10px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; white-space: nowrap;
+  padding: 8px 10px; border-radius: 10px; font: inherit; font-size: 14.5px; cursor: pointer; white-space: nowrap;
 }
-.rb-tools button:hover, .rb-tools a:hover { background: rgba(255, 255, 255, .08); color: #fff4dc; }
+.rb-tools button:hover, .rb-tools button[aria-expanded="true"] { background: rgba(255, 255, 255, .08); color: #fff4dc; }
 .reader[data-view="flip"] .m-flip, .reader[data-view="scroll"] .m-scroll { display: none; }
 
+/* the "more" menu: everything that is not needed for reading */
+.rmenu { position: absolute; top: calc(100% + 4px); inset-inline-end: 10px; z-index: 40; min-width: 230px; padding: 6px; border-radius: 14px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 22px 50px -10px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .08); }
+.rmenu button, .rmenu a { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent;
+  color: inherit; font: inherit; font-size: 16px; text-align: start; text-decoration: none; cursor: pointer; }
+.rmenu button:hover, .rmenu a:hover, .rmenu button:focus-visible, .rmenu a:focus-visible { background: rgba(142, 107, 46, .11); }
+.rmenu .i { color: var(--gold); flex: none; }
+
 /* ---------------------------------------------------------------- the stage and the booklet */
-.stage { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
+.stage { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
 .book-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
 .book {
   --pw: 300px; --ph: 425px; --ewl: 0px; --ewr: 0px;
@@ -152,18 +165,22 @@ body.reader-page::before { opacity: .35; mix-blend-mode: soft-light; }
 .noscript a { color: #f1dfb6; }
 
 /* ---------------------------------------------------------------- narrow screens */
+@media (max-width: 900px) { .rb-title span { display: none; } }
 @media (max-width: 760px) {
-  .rb-tools span, .rb-title span { display: none; }
-  .rb-tools button, .rb-tools a { padding: 8px 7px; }
-  .rb-home span { display: none; }
-  .rb-title { text-align: start; }
-  .rbar { gap: 4px; padding-inline: 8px; }
+  .rbar { grid-template-columns: auto 1fr auto; gap: 4px; padding-inline: 6px; }
+  .rb-title, .rb-home span, .rb-tools [data-act="menu"] span { display: none; }
+  .rb-home { padding: 6px; }
+  .rb-switch { justify-self: center; font-size: 14.5px; }
+  .rb-switch .i { display: none; }
+  .rb-switch a, .rb-switch span.on { padding: 6px 13px; }
+  .rb-tools button { padding: 8px 7px; }
   .rnav { gap: 12px; }
   .nav-mid { width: auto; flex: 1; }
 }
-@media (max-width: 760px) { .rb-title strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-@media (max-width: 440px) { [data-act="full"] { display: none !important; } }
-@media (max-width: 360px) { [data-act="grid"] { display: none !important; } }
+@media (max-width: 370px) {
+  .rb-tools [data-act="toc"] span { display: none; }
+  .rb-switch a, .rb-switch span.on { padding: 6px 11px; }
+}
 @media (max-height: 480px) and (orientation: landscape) {
   .rbar { padding-block: 4px; } .rnav { padding-block: 4px; } .nav-btn { width: 38px; height: 38px; } .rb-title span { display: none; }
 }

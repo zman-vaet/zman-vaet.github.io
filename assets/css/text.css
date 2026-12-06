@@ -51,7 +51,7 @@ html { scroll-padding-top: 84px; }
   .tb-switch a, .tb-switch span.on { padding: 5px 11px; }
   .tb-switch .i { display: none; }
 }
-@media (max-width: 380px) { .tb-issue { display: none; } }
+@media (max-width: 400px) { .tb-issue { display: none; } }
 
 /* ---------------------------------------------------------------- display panel */
 .tpanel {

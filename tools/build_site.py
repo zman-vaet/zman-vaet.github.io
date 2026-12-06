@@ -61,6 +61,7 @@ ICON = {
     'mail': '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 7l7.5 6 7.5-6"/>',
     'pkg': '<path d="M3.5 7.8L12 4l8.5 3.8v8.4L12 20l-8.5-3.8z"/><path d="M3.5 7.8L12 11.6l8.5-3.8M12 11.6V20"/><path d="M7.8 5.9l8.5 3.8"/>',
     'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    'more': '<circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/>',
 }
 
 
@@ -196,7 +197,7 @@ def build_home():
         rows = []
         texts = text_links(L)
         for n, a in enumerate(L['articles']):
-            tx = (f'\n      <a class="tx" href="{reader}{texts[n]}" aria-label="{e(a["title"])} – לקריאה בטקסט">{icon("text", "i sm")}<span>לקריאה בטקסט</span></a>'
+            tx = (f'\n      <a class="tx" href="{reader}{texts[n]}" aria-label="{e(a["title"])} – במצב קריאה">{icon("text", "i sm")}<span>מצב קריאה</span></a>'
                   if texts[n] else '')
             rows.append(f'''    <li{' class="has-tx"' if tx else ''}><a class="row" href="{reader}#p={a["start"]}">
       <span class="n">{HEB_NUM[n]}</span>
@@ -272,22 +273,30 @@ def build_reader(i):
             for p, t in i.get('front_pages', [])]
     toc += [f'<li class="art"><button type="button" data-go="{a["start"]}"><span class="t"><strong>{e(a["title"])}</strong>'
             f'<em>{e(a["author"])}</em></span><span class="p">{a["start"]}</span></button>'
-            + (f'<a class="tx" href="{t}" aria-label="{e(a["title"])} – לקריאה בטקסט">{icon("text", "i sm")}<span>טקסט</span></a>' if t else '')
+            + (f'<a class="tx" href="{t}" aria-label="{e(a["title"])} – במצב קריאה">{icon("text", "i sm")}<span>מצב קריאה</span></a>' if t else '')
             + '</li>' for a, t in zip(i['articles'], texts)]
     toc += [f'<li><button type="button" data-go="{i["pages"] + 1}"><span class="t">כריכה אחורית</span></button></li>']
     nos = ''.join(f'<li>{e(a["title"])} – {e(a["author"])} (עמ׳ {a["start"]})</li>' for a in i['articles'])
     return head(title, desc, rel, og_img=f'{url}og.jpg', og_url=url, extra_css=('reader.css',), body_cls='reader-page') + f'''<div class="reader" id="reader">
   <header class="rbar">
-    <a class="rb-home" href="{rel}" aria-label="לדף הבית של {e(S["name"])}">{icon("back")}<span>{e(S["name"])}</span></a>
-    <div class="rb-title"><strong>{e(i["holiday"])} {e(i["year"])}</strong><span>{e(i["subtitle"])}</span></div>
+    <div class="rb-start">
+      <a class="rb-home" href="{rel}" aria-label="לדף הבית של {e(S["name"])}">{icon("back")}<span>{e(S["name"])}</span></a>
+      <div class="rb-title"><strong>{e(i["holiday"])} {e(i["year"])}</strong><span>{e(i["subtitle"])}</span></div>
+    </div>
+    {f"""<div class="rb-switch" role="group" aria-label="אופן הקריאה">
+      <span class="on" aria-current="page">{icon("book", "i sm")}<span>חוברת</span></span>
+      <a data-act="text" href="{first_text}">{icon("text", "i sm")}<span>מצב קריאה</span></a>
+    </div>""" if first_text else '<span></span>'}
     <div class="rb-tools">
-      <button type="button" data-act="toc" aria-label="תוכן העניינים" title="תוכן העניינים">{icon("toc")}<span>תוכן</span></button>
-      <button type="button" data-act="grid" aria-label="כל העמודים" title="כל העמודים">{icon("grid")}</button>
-      {f'<a data-act="text" href="{first_text}" aria-label="קריאה בטקסט" title="קריאה בטקסט">{icon("text")}<span>טקסט</span></a>' if first_text else ''}
-      <button type="button" data-act="mode" aria-label="מעבר לקריאה בגלילה" title="מעבר לקריאה בגלילה">{icon("scroll", "i m-scroll")}{icon("book", "i m-flip")}<span class="m-scroll">גלילה</span><span class="m-flip">דפדוף</span></button>
-      <a data-act="pdf" href="{i["pdf"]}" download="{e(i["pdf_download"])}" aria-label="הורדת PDF" title="הורדת PDF">{icon("download")}<span>PDF</span></a>
-      <button type="button" data-act="share" aria-label="שיתוף" title="שיתוף">{icon("share")}</button>
-      <button type="button" data-act="full" aria-label="מסך מלא" title="מסך מלא">{icon("full")}</button>
+      <button type="button" data-act="toc">{icon("toc")}<span>תוכן</span></button>
+      <button type="button" data-act="menu" aria-label="עוד אפשרויות" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">{icon("more")}<span>עוד</span></button>
+    </div>
+    <div class="rmenu" id="moreMenu" hidden>
+      <button type="button" data-act="share">{icon("share")}<span>שיתוף</span></button>
+      <a data-act="pdf" href="{i["pdf"]}" download="{e(i["pdf_download"])}">{icon("download")}<span>הורדת החוברת (PDF)</span></a>
+      <button type="button" data-act="grid">{icon("grid")}<span>כל העמודים</span></button>
+      <button type="button" data-act="mode">{icon("scroll", "i m-scroll")}{icon("book", "i m-flip")}<span class="m-scroll">העמודים זה מתחת לזה</span><span class="m-flip">חזרה לדפדוף</span></button>
+      <button type="button" data-act="full">{icon("full")}<span>מסך מלא</span></button>
     </div>
   </header>
   <main class="stage" id="stage" aria-label="החוברת">
@@ -469,8 +478,8 @@ def build_text(i, k, T):
 <header class="tbar" id="tbar">
   <a class="tb-back" href="{issue}" aria-label="לחוברת {e(i["holiday"])} {e(i["year"])}">{icon("back")}<span class="tb-brand">{e(S["name"])}</span><span class="tb-issue">{e(i["holiday"])} {e(i["year"])}</span></a>
   <div class="tb-switch" role="group" aria-label="אופן הקריאה">
-    <a href="{issue}#p={a["start"]}">{icon("book", "i sm")}<span>דפדוף</span></a>
-    <span class="on" aria-current="page">{icon("text", "i sm")}<span>טקסט</span></span>
+    <a href="{issue}#p={a["start"]}">{icon("book", "i sm")}<span>חוברת</span></a>
+    <span class="on" aria-current="page">{icon("text", "i sm")}<span>מצב קריאה</span></span>
   </div>
   <div class="tb-tools">
     <button type="button" id="typeBtn" aria-label="גודל האותיות והתצוגה" aria-expanded="false" aria-controls="tpanel">{icon("type")}</button>

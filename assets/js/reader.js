@@ -357,9 +357,6 @@
     } else {
       scroller.hidden = true; wrap.hidden = false; relayout(true);
     }
-    const mb = $('[data-act="mode"]');
-    const t = v === 'flip' ? 'מעבר לקריאה בגלילה' : 'מעבר לקריאה בדפדוף';
-    mb.setAttribute('aria-label', t); mb.title = t;
     if (save) store.set('view', v);
     ui();
   }
@@ -463,10 +460,22 @@
   });
   function closeZoom() { const p = zPos; closePanels(); if (p !== pos) goTo(p); }
 
+  // ------------------------------------------------------------------ the "more" menu
+  const menu = $('#moreMenu'), menuBtn = $('[data-act="menu"]');
+  function setMenu(open) {
+    menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) { const f = menu.querySelector('button, a'); f && f.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!menu.hidden && !e.target.closest('#moreMenu, [data-act="menu"]')) setMenu(false);
+  });
+
   // ------------------------------------------------------------------ toolbar and keys
   reader.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
+    if (a === 'menu') { setMenu(menu.hidden); return; }
+    if (menu.contains(b)) { setMenu(false); menuBtn.focus({ preventScroll: true }); }
     if (a === 'prev') turn(-1);
     else if (a === 'next') turn(1);
     else if (a === 'toc') drawer.hidden ? openPanel(drawer) : closePanels();
@@ -485,6 +494,10 @@
 
   document.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!menu.hidden) {
+      if (e.key === 'Escape') { setMenu(false); menuBtn.focus(); e.preventDefault(); }
+      return;
+    }
     if (anyPanel()) {
       if (e.key === 'Escape') { zoom.hidden ? closePanels() : closeZoom(); e.preventDefault(); }
       else if (!zoom.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
